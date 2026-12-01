@@ -603,7 +603,7 @@ def build_master_csv():
     df = pd.DataFrame(
         EXCHANGE_DATA,
         columns=["Country", "Exchange", "Index / Benchmark Name", "Scrip / Constituent Name", "yfinance Ticker"],
-    )
+    ).drop_duplicates(subset=["Country", "Exchange", "Index / Benchmark Name", "yfinance Ticker"]).reset_index(drop=True)
     df.to_csv(MASTER_CSV, index=False)
     return df
 
