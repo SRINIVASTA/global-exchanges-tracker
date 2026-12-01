@@ -55,6 +55,23 @@ with st.sidebar:
 
     st.divider()
     st.subheader("📧 Document Delivery Terminal")
+    pdf_columns = st.multiselect(
+        "PDF Columns to Export",
+        options=[
+            "Ticker Symbol",
+            "Company / Scrip Name",
+            "Enddate Close Price",
+            "Price Change",
+            "up/down",
+        ],
+        default=[
+            "Ticker Symbol",
+            "Company / Scrip Name",
+            "Enddate Close Price",
+            "Price Change",
+            "up/down",
+        ],
+    )
     pdf_slot = st.empty()
     email_slot = st.empty()
 
@@ -200,8 +217,6 @@ with tab_ledger:
         styled_df = styled_df.map(color_variance, subset=["Price Difference", "% Difference"])
 
     st.dataframe(styled_df, use_container_width=True, hide_index=True, height=560)
-from datetime import datetime, timezone, timedelta
-
 # ==========================================
 # POPULATE SIDEBAR PDF DOWNLOAD & EMAIL DISPATCH (FILTERED DATA ONLY)
 # ==========================================
@@ -219,6 +234,7 @@ filtered_pdf_path = generate_pdf_report(
     filtered_df,
     report_title=pdf_title,
     summary_text=f"Selection Summary: {breakdown_label}",
+    selected_cols=pdf_columns,
 )
 
 with open(filtered_pdf_path, "rb") as f:
@@ -257,7 +273,7 @@ if email_slot.button("📤 Dispatch Filtered PDF via Email", use_container_width
                     attachment_path=str(filtered_pdf_path),
                     sender_email=sender_email,
                     app_password=app_password,
-                    subject="Automated Executive Briefing: Global Exchanges Market Matrix",
+                    subject=f"Automated Executive Briefing: {active_label} Market Matrix",
                 )
             st.sidebar.success(f"Dispatched filtered PDF report to {sent_count} recipient(s).")
     except Exception as e:
