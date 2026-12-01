@@ -157,16 +157,22 @@ with tab_ledger:
     has_live_prices = "% Difference" in filtered_df.columns and not filtered_df["% Difference"].dropna().empty
 
     if has_live_prices:
-        k1, k2, k3, k4 = st.columns([1.6, 1, 1, 1.2])
+        missing_count = int(filtered_df["% Difference"].isna().sum())
+        k1, k2, k3, k4, k5 = st.columns([1.7, 0.9, 0.9, 1.0, 1.3])
         k1.metric("Selection Breakdown", breakdown_label)
         k2.metric("Advancing (🟢)", int((filtered_df["% Difference"] > 0).sum()))
         k3.metric("Declining (🔴)", int((filtered_df["% Difference"] < 0).sum()))
+        k4.metric("Missing / N/A (⚠️)", missing_count)
         last_sync = (
             str(filtered_df["Updated_At"].dropna().iloc[0])
             if "Updated_At" in filtered_df.columns and not filtered_df["Updated_At"].dropna().empty
             else "N/A"
         )
-        k4.metric("Last Sync Timestamp", last_sync)
+        k5.metric("Last Sync Timestamp", last_sync)
+
+        if missing_count > 0:
+            if st.checkbox(f"⚠️ Show only {missing_count} Missing / N/A ticker(s)", value=False):
+                filtered_df = filtered_df[filtered_df["% Difference"].isna()]
     else:
         k1, k2, k3 = st.columns([1.6, 1, 1])
         k1.metric("Selection Breakdown", breakdown_label)
