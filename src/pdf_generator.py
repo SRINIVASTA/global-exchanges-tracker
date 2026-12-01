@@ -50,7 +50,15 @@ def _draw_header_footer(canvas, doc):
     logo_path = _find_logo_path()
 
     if logo_path:
-        canvas.drawImage(str(logo_path), margin, top_y - 36, width=40, height=40, preserveAspectRatio=True, mask="auto")
+        canvas.drawImage(
+            str(logo_path),
+            margin,
+            top_y - 36,
+            width=40,
+            height=40,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
         text_x = margin + 48
     else:
         canvas.setFillColor(colors.HexColor("#1e293b"))
@@ -111,22 +119,22 @@ def generate_pdf_report(
         export_df["Last Closing Price"] = export_df["Last_Price"]
         export_df["Price Change"] = (export_df["Last_Price"] - export_df["Prev_Close"]).round(2)
 
-    # Build title automatically from whatever rows are in export_df
+    # Build title automatically from active selection
     if not report_title:
         if "Index / Benchmark Name" in export_df.columns and export_df["Index / Benchmark Name"].nunique() == 1:
-            idx_name = str(export_df["Index / Benchmark Name"].iloc)
+            idx_name = str(export_df["Index / Benchmark Name"].dropna().iloc[0])
             report_title = f"Filtered {idx_name} Market Performance Ledger"
         elif "Exchange" in export_df.columns and export_df["Exchange"].nunique() == 1:
-            ex_name = str(export_df["Exchange"].iloc)
+            ex_name = str(export_df["Exchange"].dropna().iloc[0])
             report_title = f"Filtered {ex_name} Market Performance Ledger"
         elif "Country" in export_df.columns and export_df["Country"].nunique() == 1:
-            ctry_name = str(export_df["Country"].iloc)
+            ctry_name = str(export_df["Country"].dropna().iloc[0])
             report_title = f"Filtered {ctry_name} Market Performance Ledger"
         else:
             report_title = "Filtered Global Exchanges Market Performance Ledger"
 
     exchanges = export_df["Exchange"].dropna().unique().tolist() if "Exchange" in export_df.columns else []
-    ticker_col_header = f"{exchanges} Ticker<br/>Symbol" if len(exchanges) == 1 else "Exchange Ticker<br/>Symbol"
+    ticker_col_header = f"{exchanges[0]} Ticker<br/>Symbol" if len(exchanges) == 1 else "Exchange Ticker<br/>Symbol"
 
     doc = SimpleDocTemplate(
         str(OUTPUT_PDF),
@@ -237,7 +245,7 @@ def generate_pdf_report(
             Paragraph(status_html, cell_norm),
         ])
 
-    col_widths =
+    col_widths = [85, 195, 90, 85, 68]
     table = Table(table_data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e293b")),
