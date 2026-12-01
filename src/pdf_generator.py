@@ -232,7 +232,7 @@ def generate_pdf_report(
             report_title = "Filtered Global Exchanges Market Performance Ledger"
 
     exchanges = export_df["Exchange"].dropna().unique().tolist() if "Exchange" in export_df.columns else []
-    ticker_label = f"{exchanges} Ticker Symbol" if len(exchanges) == 1 else "Exchange Ticker Symbol"
+    ticker_label = f"{exchanges[0]} Ticker Symbol" if len(exchanges) == 1 else "Exchange Ticker Symbol"
 
     all_col_keys = [
         "Ticker Symbol",
