@@ -64,25 +64,27 @@ def _draw_header_footer(canvas, doc):
     logo_path = _find_logo_path()
     qr_path = _find_qr_path()
 
-    # 1. Left Logo
+    # 1. Left Logo (Full height spanning from TANAKALA AI SOLUTIONS down to Visakhapatnam)
+    logo_size = 50
+    logo_y = top_y - 47
     if logo_path:
         canvas.drawImage(
             str(logo_path),
             margin,
-            top_y - 44,
-            width=44,
-            height=44,
+            logo_y,
+            width=logo_size,
+            height=logo_size,
             preserveAspectRatio=True,
             mask="auto",
         )
-        text_x = margin + 52
+        text_x = margin + logo_size + 10
     else:
         canvas.setFillColor(brand_navy)
-        canvas.roundRect(margin, top_y - 40, 40, 40, 4, fill=1, stroke=0)
+        canvas.roundRect(margin, logo_y, logo_size, logo_size, 5, fill=1, stroke=0)
         canvas.setFillColor(colors.white)
-        canvas.setFont("Helvetica-Bold", 20)
-        canvas.drawCentredString(margin + 20, top_y - 28, "T")
-        text_x = margin + 48
+        canvas.setFont("Helvetica-Bold", 24)
+        canvas.drawCentredString(margin + (logo_size / 2), logo_y + 16, "T")
+        text_x = margin + logo_size + 10
 
     # 2. Left Company, Founder & Location Block (with Navy Location Pin Emblem)
     canvas.setFillColor(brand_navy)
