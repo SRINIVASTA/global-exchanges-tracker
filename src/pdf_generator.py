@@ -112,6 +112,7 @@ def generate_pdf_report(
     df: pd.DataFrame,
     report_title: str | None = None,
     summary_text: str | None = None,
+    selected_cols: list[str] | None = None,
 ) -> Path:
     export_df = df.copy()
 
@@ -134,7 +135,34 @@ def generate_pdf_report(
             report_title = "Filtered Global Exchanges Market Performance Ledger"
 
     exchanges = export_df["Exchange"].dropna().unique().tolist() if "Exchange" in export_df.columns else []
-    ticker_col_header = f"{exchanges[0]} Ticker<br/>Symbol" if len(exchanges) == 1 else "Exchange Ticker<br/>Symbol"
+    ticker_label = f"{exchanges[0]} Ticker Symbol" if len(exchanges) == 1 else "Exchange Ticker Symbol"
+
+    all_col_keys = [
+        "Ticker Symbol",
+        "Company / Scrip Name",
+        "Enddate Close Price",
+        "Price Change",
+        "up/down",
+    ]
+    active_cols = [c for c in (selected_cols or all_col_keys) if c in all_col_keys]
+    if not active_cols:
+        active_cols = all_col_keys
+
+    header_display_map = {
+        "Ticker Symbol": ticker_label.replace("Ticker Symbol", "Ticker<br/>Symbol"),
+        "Company / Scrip Name": "Company / Scrip Name",
+        "Enddate Close Price": "Enddate Close<br/>Price",
+        "Price Change": "Price Change",
+        "up/down": "up/down",
+    }
+
+    weight_map = {
+        "Ticker Symbol": 1.15,
+        "Company / Scrip Name": 2.25,
+        "Enddate Close Price": 1.15,
+        "Price Change": 1.05,
+        "up/down": 0.90,
+    }
 
     doc = SimpleDocTemplate(
         str(OUTPUT_PDF),
@@ -195,13 +223,7 @@ def generate_pdf_report(
     else:
         elements.append(Spacer(1, 8))
 
-    headers = [
-        Paragraph(ticker_col_header, th_style),
-        Paragraph("Company / Scrip Name", th_style),
-        Paragraph("Enddate Close Price", th_style),
-        Paragraph("Price Change", th_style),
-        Paragraph("up/down", th_style),
-    ]
+    headers = [Paragraph(header_display_map[col], th_style) for col in active_cols]
     table_data = [headers]
 
     name_col = (
@@ -237,15 +259,19 @@ def generate_pdf_report(
             diff_html = "-"
             status_html = "-"
 
-        table_data.append([
-            Paragraph(display_ticker, cell_bold),
-            Paragraph(company_name, cell_norm),
-            Paragraph(close_str, cell_norm),
-            Paragraph(diff_html, cell_norm),
-            Paragraph(status_html, cell_norm),
-        ])
+        row_cells_map = {
+            "Ticker Symbol": Paragraph(display_ticker, cell_bold),
+            "Company / Scrip Name": Paragraph(company_name, cell_norm),
+            "Enddate Close Price": Paragraph(close_str, cell_norm),
+            "Price Change": Paragraph(diff_html, cell_norm),
+            "up/down": Paragraph(status_html, cell_norm),
+        }
+        table_data.append([row_cells_map[col] for col in active_cols])
 
-    col_widths = [85, 195, 90, 85, 68]
+    # Auto-scale column widths proportionally to fit usable A4 width (523 pt)
+    total_weight = sum(weight_map[col] for col in active_cols)
+    col_widths = [(weight_map[col] / total_weight) * 523.0 for col in active_cols]
+
     table = Table(table_data, colWidths=col_widths, repeatRows=1)
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e293b")),
