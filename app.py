@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import datetime, timezone, timedelta
 import streamlit as st
 import pandas as pd
 from src.data_engine import fetch_master_list, execute_live_ingestion
@@ -200,17 +200,38 @@ with tab_ledger:
         styled_df = styled_df.map(color_variance, subset=["Price Difference", "% Difference"])
 
     st.dataframe(styled_df, use_container_width=True, hide_index=True, height=560)
+from datetime import datetime, timezone, timedelta
+
 # ==========================================
 # POPULATE SIDEBAR PDF DOWNLOAD & EMAIL DISPATCH (FILTERED DATA ONLY)
 # ==========================================
-filtered_pdf_path = generate_pdf_report(filtered_df)
+if selected_indices:
+    active_label = ", ".join(selected_indices)
+elif selected_exchanges:
+    active_label = ", ".join(selected_exchanges)
+elif selected_countries:
+    active_label = ", ".join(selected_countries)
+else:
+    active_label = "Global Exchanges"
+
+pdf_title = f"Filtered {active_label} Market Performance Ledger"
+filtered_pdf_path = generate_pdf_report(
+    filtered_df,
+    report_title=pdf_title,
+    summary_text=f"Selection Summary: {breakdown_label}",
+)
+
 with open(filtered_pdf_path, "rb") as f:
     filtered_pdf_bytes = f.read()
+
+safe_prefix = active_label.replace(", ", "_").replace(" ", "_").replace("/", "_")
+ist_stamp = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y%m%d_%H%M_IST")
+dynamic_pdf_name = f"{safe_prefix}_Filtered_Performance_{ist_stamp}.pdf"
 
 pdf_slot.download_button(
     label=f"📥 Download Filtered PDF ({len(filtered_df)} rows)",
     data=filtered_pdf_bytes,
-    file_name="Filtered_Exchanges_Report.pdf",
+    file_name=dynamic_pdf_name,
     mime="application/pdf",
     use_container_width=True,
 )
