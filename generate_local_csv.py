@@ -571,6 +571,33 @@ EXCHANGE_DATA = [
     ("Germany", "XETRA", "DAX 40", "Infineon Technologies AG", "IFX.DE"),
 ]
 
+# ==========================================
+# AUTO-INHERIT CONSTITUENTS INTO BROAD INDICES
+# ==========================================
+BROAD_INDEX_RULES = [
+    # ("Country", "Exchange", "Broad Index Name", ["Source Index 1", "Source Index 2", ...])
+    ("India", "NSE", "NIFTY 500", ["NIFTY 50", "NIFTY Midcap 100"]),
+    ("India", "BSE", "BSE 100", ["BSE SENSEX"]),
+    ("India", "BSE", "BSE 200", ["BSE SENSEX", "BSE 150 MidCap"]),
+    ("India", "BSE", "BSE 500", ["BSE SENSEX", "BSE 150 MidCap", "BSE 250 SmallCap"]),
+]
+
+for country, exchange, target_index, source_indices in BROAD_INDEX_RULES:
+    existing_tickers = {
+        row[4] for row in EXCHANGE_DATA
+        if row[0] == country and row[1] == exchange and row[2] == target_index
+    }
+    for row in list(EXCHANGE_DATA):
+        if (
+            row[0] == country
+            and row[1] == exchange
+            and row[2] in source_indices
+            and not row[3].endswith("(Index)")
+            and row[4] not in existing_tickers
+        ):
+            EXCHANGE_DATA.append((country, exchange, target_index, row[3], row[4]))
+            existing_tickers.add(row[4])
+
 def build_master_csv():
     MASTER_CSV.parent.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(
