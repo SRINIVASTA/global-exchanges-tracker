@@ -5,11 +5,23 @@ from generate_local_csv import build_master_csv, MASTER_CSV, EXCHANGE_DATA
 
 
 def fetch_master_list() -> pd.DataFrame:
+    expected_df = pd.DataFrame(
+        EXCHANGE_DATA,
+        columns=["Country", "Exchange", "Index / Benchmark Name", "Scrip / Constituent Name", "yfinance Ticker"],
+    ).drop_duplicates(subset=["Country", "Exchange", "Index / Benchmark Name", "yfinance Ticker"])
+
     if not MASTER_CSV.exists():
         return build_master_csv()
+
     df = pd.read_csv(MASTER_CSV)
-    if "Scrip / Constituent Name" not in df.columns or len(df) != len(EXCHANGE_DATA):
+    if "Scrip / Constituent Name" not in df.columns:
         return build_master_csv()
+
+    df = df.drop_duplicates(subset=["Country", "Exchange", "Index / Benchmark Name", "yfinance Ticker"]).reset_index(drop=True)
+
+    if len(df) != len(expected_df):
+        return build_master_csv()
+
     return df
 
 
