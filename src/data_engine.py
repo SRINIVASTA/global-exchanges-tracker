@@ -1,12 +1,17 @@
 from datetime import datetime, date, timedelta, timezone
 import pandas as pd
 import yfinance as yf
-from generate_local_csv import build_master_csv, MASTER_CSV
+from generate_local_csv import build_master_csv, MASTER_CSV, EXCHANGE_DATA
+
 
 def fetch_master_list() -> pd.DataFrame:
     if not MASTER_CSV.exists():
         return build_master_csv()
-    return pd.read_csv(MASTER_CSV)
+    df = pd.read_csv(MASTER_CSV)
+    if "Scrip / Constituent Name" not in df.columns or len(df) != len(EXCHANGE_DATA):
+        return build_master_csv()
+    return df
+
 
 def _extract_ticker_history(raw: pd.DataFrame, ticker: str, total_tickers: int, start_date: date | None, end_date: date | None) -> pd.DataFrame:
     hist = pd.DataFrame()
@@ -44,6 +49,7 @@ def _extract_ticker_history(raw: pd.DataFrame, ticker: str, total_tickers: int, 
             hist = hist[hist.index.date <= end_date]
 
     return hist
+
 
 def execute_live_ingestion(start_date: date | None = None, end_date: date | None = None) -> pd.DataFrame:
     df = fetch_master_list()
