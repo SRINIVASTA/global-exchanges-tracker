@@ -65,41 +65,58 @@ st.title("📊 Global Exchanges Market Performance Enterprise Workspace")
 st.caption("Automated ingestion pipeline mapping tracking deltas across India (BSE/NSE), USA, China, Singapore & global exchanges with interactive absolute price variance analysis dashboards.")
 
 if not st.session_state.pipeline_executed:
-    st.warning("⚠️ **Hub Pipeline Standby:** Displaying structural index tracking registry. Live metrics will map below after running execution pipeline.")
+    st.warning("⚠️ **Hub Pipeline Standby:** Displaying structural index & constituent registry. Live metrics will map below after running execution pipeline.")
 
 tab_ledger, tab_analytics = st.tabs(["📋 Master Ledger Workspace", "📈 Cross-Sectional Analytics"])
 
 with tab_ledger:
-    # 4 Dedicated Registry Filters: Country, Exchange, Index / Benchmark Name, yfinance Ticker
-    f1, f2, f3, f4 = st.columns(4)
-    with f1:
+    # Cascaded Registry Filters: Country -> Exchange -> Index -> Scrip / Ticker
+    has_scrip_col = "Scrip / Constituent Name" in df.columns
+    cols_ui = st.columns(5 if has_scrip_col else 4)
+
+    with cols_ui[0]:
         selected_countries = st.multiselect(
             "Country",
             options=df["Country"].dropna().unique().tolist(),
             default=[],
         )
-    with f2:
+    with cols_ui[1]:
         exchange_pool = df[df["Country"].isin(selected_countries)] if selected_countries else df
         selected_exchanges = st.multiselect(
             "Exchange",
             options=exchange_pool["Exchange"].dropna().unique().tolist(),
             default=[],
         )
-    with f3:
+    with cols_ui[2]:
         index_pool = exchange_pool[exchange_pool["Exchange"].isin(selected_exchanges)] if selected_exchanges else exchange_pool
         selected_indices = st.multiselect(
             "Index / Benchmark Name",
             options=index_pool["Index / Benchmark Name"].dropna().unique().tolist(),
             default=[],
         )
-    with f4:
-        ticker_pool = index_pool[index_pool["Index / Benchmark Name"].isin(selected_indices)] if selected_indices else index_pool
+
+    scrip_pool = index_pool[index_pool["Index / Benchmark Name"].isin(selected_indices)] if selected_indices else index_pool
+    selected_scrips = []
+
+    if has_scrip_col:
+        with cols_ui[3]:
+            selected_scrips = st.multiselect(
+                "Scrip / Constituent Name",
+                options=scrip_pool["Scrip / Constituent Name"].dropna().unique().tolist(),
+                default=[],
+            )
+        ticker_pool = scrip_pool[scrip_pool["Scrip / Constituent Name"].isin(selected_scrips)] if selected_scrips else scrip_pool
+        ticker_col_slot = cols_ui[4]
+    else:
+        ticker_pool = scrip_pool
+        ticker_col_slot = cols_ui[3]
+
+    with ticker_col_slot:
         selected_tickers = st.multiselect(
             "yfinance Ticker",
             options=ticker_pool["yfinance Ticker"].dropna().unique().tolist(),
             default=[],
         )
-
     filtered_df = df.copy()
     if selected_countries:
         filtered_df = filtered_df[filtered_df["Country"].isin(selected_countries)]
@@ -107,12 +124,22 @@ with tab_ledger:
         filtered_df = filtered_df[filtered_df["Exchange"].isin(selected_exchanges)]
     if selected_indices:
         filtered_df = filtered_df[filtered_df["Index / Benchmark Name"].isin(selected_indices)]
+    if has_scrip_col and selected_scrips:
+        filtered_df = filtered_df[filtered_df["Scrip / Constituent Name"].isin(selected_scrips)]
     if selected_tickers:
         filtered_df = filtered_df[filtered_df["yfinance Ticker"].isin(selected_tickers)]
 
+    # Deduplicate overlapping scrips across indices unless exactly 1 index is selected
+    if has_scrip_col and len(selected_indices) != 1:
+        is_index_row = filtered_df["Scrip / Constituent Name"].str.endswith("(Index)", na=False)
+        filtered_df = pd.concat([
+            filtered_df[is_index_row],
+            filtered_df[~is_index_row].drop_duplicates(subset=["Exchange", "yfinance Ticker"]),
+        ]).sort_index()
+
     if "% Difference" in filtered_df.columns and not filtered_df["% Difference"].dropna().empty:
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Tracked Indices", len(filtered_df))
+        k1.metric("Tracked Instruments", len(filtered_df))
         k2.metric("Advancing (🟢)", int((filtered_df["% Difference"] > 0).sum()))
         k3.metric("Declining (🔴)", int((filtered_df["% Difference"] < 0).sum()))
         last_sync = (
@@ -122,7 +149,10 @@ with tab_ledger:
         )
         k4.metric("Last Sync Timestamp", last_sync)
 
-    base_cols = ["Country", "Exchange", "Index / Benchmark Name", "yfinance Ticker"]
+    base_cols = [
+        c for c in ["Country", "Exchange", "Index / Benchmark Name", "Scrip / Constituent Name", "yfinance Ticker"]
+        if c in filtered_df.columns
+    ]
     calc_cols = [
         c for c in ["Previous Close", "Last Closing Price", "Price Difference", "% Difference", "Day_High", "Day_Low", "Market_Date", "Updated_At"]
         if c in filtered_df.columns
@@ -188,8 +218,9 @@ with tab_analytics:
         st.info("Run **🚀 Execute Live Ingestion** from the sidebar to unlock Cross-Sectional Analytics charts.")
     else:
         chart_df = filtered_df.dropna(subset=["% Difference"]).sort_values("% Difference", ascending=False)
-        st.subheader("Percentage Variance (%) Across Filtered Indices")
-        st.bar_chart(chart_df.set_index("Index / Benchmark Name")["% Difference"], use_container_width=True)
+        label_col = "Scrip / Constituent Name" if has_scrip_col else "Index / Benchmark Name"
+        st.subheader("Percentage Variance (%) Across Filtered Instruments")
+        st.bar_chart(chart_df.set_index(label_col)["% Difference"], use_container_width=True)
 
         st.subheader("Country-Level Average Performance (%)")
         country_perf = chart_df.groupby("Country", as_index=True)["% Difference"].mean().sort_values(ascending=False)
