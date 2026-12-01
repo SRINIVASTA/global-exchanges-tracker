@@ -1,3 +1,4 @@
+import io
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import pandas as pd
@@ -64,13 +65,25 @@ def _draw_header_footer(canvas, doc):
     logo_path = _find_logo_path()
     qr_path = _find_qr_path()
 
-    # 1. Left Logo (Auto-trimmed so 'T' spans full height from company name to address)
+    # 1. Left Logo (Auto-trimmed for both transparent and white padding)
     logo_size = 48
     logo_y = top_y - 46
     if logo_path:
         with PILImage.open(logo_path) as im:
             im = im.convert("RGBA")
-            bbox = im.getbbox()
+            # Build a mask of pixels that are neither transparent nor pure white
+            bg = PILImage.new("RGBA", im.size, (255, 255, 255, 255))
+            diff = PILImage.eval(
+                PILImage.blend(im, bg, 0.0),
+                lambda p: p,
+            )
+            alpha_mask = im.split()[3]
+            gray_mask = im.convert("L").point(lambda p: 255 if p < 245 else 0)
+            combined_mask = PILImage.eval(
+                PILImage.composite(gray_mask, PILImage.new("L", im.size, 0), alpha_mask),
+                lambda p: p,
+            )
+            bbox = combined_mask.getbbox() or im.getbbox()
             if bbox:
                 im = im.crop(bbox)
             buf = io.BytesIO()
