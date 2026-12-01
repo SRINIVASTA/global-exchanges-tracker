@@ -64,27 +64,28 @@ def _draw_header_footer(canvas, doc):
     logo_path = _find_logo_path()
     qr_path = _find_qr_path()
 
-    # 1. Left Logo (Full height spanning from TANAKALA AI SOLUTIONS down to Visakhapatnam)
-    logo_size = 50
-    logo_y = top_y - 47
+    # 1. Left Logo (Compensates for transparent image padding so 'T' spans full text height)
+    logo_size = 64
+    logo_x = margin - 6
+    logo_y = top_y - 54
     if logo_path:
         canvas.drawImage(
             str(logo_path),
-            margin,
+            logo_x,
             logo_y,
             width=logo_size,
             height=logo_size,
             preserveAspectRatio=True,
             mask="auto",
         )
-        text_x = margin + logo_size + 10
+        text_x = margin + 54
     else:
         canvas.setFillColor(brand_navy)
-        canvas.roundRect(margin, logo_y, logo_size, logo_size, 5, fill=1, stroke=0)
+        canvas.roundRect(margin, top_y - 47, 50, 50, 5, fill=1, stroke=0)
         canvas.setFillColor(colors.white)
         canvas.setFont("Helvetica-Bold", 24)
-        canvas.drawCentredString(margin + (logo_size / 2), logo_y + 16, "T")
-        text_x = margin + logo_size + 10
+        canvas.drawCentredString(margin + 25, top_y - 31, "T")
+        text_x = margin + 58
 
     # 2. Left Company, Founder & Location Block (with Navy Location Pin Emblem)
     canvas.setFillColor(brand_navy)
@@ -313,11 +314,7 @@ def generate_pdf_report(
         leading=11,
     )
 
-    elements = [Paragraph(report_title, title_style)]
-    if summary_text:
-        elements.append(Paragraph(summary_text, subtitle_style))
-    else:
-        elements.append(Spacer(1, 8))
+    elements = [Spacer(1, 4)]
 
     headers = [Paragraph(header_display_map[col], th_style) for col in active_cols]
     table_data = [headers]
