@@ -98,7 +98,7 @@ def _draw_header_footer(canvas, doc):
     canvas.drawString(text_x, top_y - 33, "Appala Srinivas Tanakala")
     canvas.setFillColor(brand_slate)
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(text_x + 114, top_y - 33, "| Founder & Principal AI Developer")
+    canvas.drawString(text_x + 106, top_y - 33, "| Founder & Principal AI Developer")
 
     # Draw Navy Location Pin Emblem next to address
     pin_cx = text_x + 3.5
@@ -166,15 +166,15 @@ def _draw_header_footer(canvas, doc):
     p.lineTo(env_x + 8.7, env_y + 5.8)
     canvas.drawPath(p, stroke=1, fill=0)
 
-    # Navy Phone Emblem next to Phone Number
+    # Navy Phone Emblem next to Phone Number (crisp vector handset curve)
     phone_w = canvas.stringWidth(phone_str, "Helvetica", 8)
     ph_x = contact_right_x - phone_w - 12
     ph_y = top_y - 22.5
     canvas.setFillColor(brand_navy)
     canvas.circle(ph_x + 4.5, ph_y + 3.2, 4.3, fill=1, stroke=0)
-    canvas.setFillColor(colors.white)
-    canvas.setFont("ZapfDingbats", 6.5)
-    canvas.drawCentredString(ph_x + 4.5, ph_y + 1.0, "(")
+    canvas.setStrokeColor(colors.white)
+    canvas.setLineWidth(1.1)
+    canvas.arc(ph_x + 2.3, ph_y + 1.0, ph_x + 6.7, ph_y + 5.4, 45, 180)
 
     # Header Divider Line
     canvas.setStrokeColor(brand_navy)
@@ -217,19 +217,19 @@ def generate_pdf_report(
     # Build title automatically from active selection
     if not report_title:
         if "Index / Benchmark Name" in export_df.columns and export_df["Index / Benchmark Name"].nunique() == 1:
-            idx_name = str(export_df["Index / Benchmark Name"].dropna().iloc[0])
+            idx_name = str(export_df["Index / Benchmark Name"].dropna().iloc)
             report_title = f"Filtered {idx_name} Market Performance Ledger"
         elif "Exchange" in export_df.columns and export_df["Exchange"].nunique() == 1:
-            ex_name = str(export_df["Exchange"].dropna().iloc[0])
+            ex_name = str(export_df["Exchange"].dropna().iloc)
             report_title = f"Filtered {ex_name} Market Performance Ledger"
         elif "Country" in export_df.columns and export_df["Country"].nunique() == 1:
-            ctry_name = str(export_df["Country"].dropna().iloc[0])
+            ctry_name = str(export_df["Country"].dropna().iloc)
             report_title = f"Filtered {ctry_name} Market Performance Ledger"
         else:
             report_title = "Filtered Global Exchanges Market Performance Ledger"
 
     exchanges = export_df["Exchange"].dropna().unique().tolist() if "Exchange" in export_df.columns else []
-    ticker_label = f"{exchanges[0]} Ticker Symbol" if len(exchanges) == 1 else "Exchange Ticker Symbol"
+    ticker_label = f"{exchanges} Ticker Symbol" if len(exchanges) == 1 else "Exchange Ticker Symbol"
 
     all_col_keys = [
         "Ticker Symbol",
@@ -328,8 +328,8 @@ def generate_pdf_report(
 
     for _, row in export_df.iterrows():
         raw_ticker = str(row.get("yfinance Ticker", "-")).strip()
-        display_ticker = raw_ticker.replace(".NS", "").replace(".BO", "")
-        company_name = str(row.get(name_col, "-")).strip()
+        display_ticker = raw_ticker.replace(".NS", "").replace(".BO", "").replace("&", "&amp;")
+        company_name = str(row.get(name_col, "-")).strip().replace("&", "&amp;")
         country = str(row.get("Country", "")).strip()
         curr = CURRENCY_MAP.get(country, "")
 
