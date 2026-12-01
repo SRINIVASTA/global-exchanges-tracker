@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timedelta, timezone
 import streamlit as st
 import pandas as pd
 from src.data_engine import fetch_master_list, execute_live_ingestion
