@@ -64,28 +64,28 @@ def _draw_header_footer(canvas, doc):
     logo_path = _find_logo_path()
     qr_path = _find_qr_path()
 
-    # 1. Left Logo (Compensates for transparent image padding so 'T' spans full text height)
-    logo_size = 64
-    logo_x = margin - 6
-    logo_y = top_y - 54
+    # 1. Left Logo (Auto-trimmed so 'T' spans full height from company name to address)
+    logo_size = 48
+    logo_y = top_y - 46
     if logo_path:
-        canvas.drawImage(
-            str(logo_path),
-            logo_x,
-            logo_y,
-            width=logo_size,
-            height=logo_size,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
-        text_x = margin + 54
-    else:
-        canvas.setFillColor(brand_navy)
-        canvas.roundRect(margin, top_y - 47, 50, 50, 5, fill=1, stroke=0)
-        canvas.setFillColor(colors.white)
-        canvas.setFont("Helvetica-Bold", 24)
-        canvas.drawCentredString(margin + 25, top_y - 31, "T")
-        text_x = margin + 58
+        with PILImage.open(logo_path) as im:
+            im = im.convert("RGBA")
+            bbox = im.getbbox()
+            if bbox:
+                im = im.crop(bbox)
+            buf = io.BytesIO()
+            im.save(buf, format="PNG")
+            buf.seek(0)
+            canvas.drawImage(
+                ImageReader(buf),
+                margin,
+                logo_y,
+                width=logo_size,
+                height=logo_size,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
+        text_x = margin + logo_size + 10
 
     # 2. Left Company, Founder & Location Block (with Navy Location Pin Emblem)
     canvas.setFillColor(brand_navy)
