@@ -171,7 +171,7 @@ EXCHANGE_DATA = [
 
     # ==========================================
     # INDIA - NSE: BANK, 500, MIDCAP 100 & IT
-    # ==========================================
+    # ==========================================[
     ("India", "NSE", "NIFTY BANK", "NIFTY BANK (Index)", "^NSEBANK"),
     ("India", "NSE", "NIFTY BANK", "AU Small Finance Bank", "AUBANK.NS"),
     ("India", "NSE", "NIFTY BANK", "Axis Bank", "AXISBANK.NS"),
@@ -185,6 +185,9 @@ EXCHANGE_DATA = [
     ("India", "NSE", "NIFTY BANK", "Kotak Mahindra Bank", "KOTAKBANK.NS"),
     ("India", "NSE", "NIFTY BANK", "Punjab National Bank", "PNB.NS"),
     ("India", "NSE", "NIFTY BANK", "State Bank of India", "SBIN.NS"),
+    ("India", "NSE", "NIFTY BANK", "Union Bank of India", "UNIONBANK.NS"),
+    ("India", "NSE", "NIFTY BANK", "Yes Bank", "YESBANK.NS"),
+
 
     ("India", "NSE", "NIFTY 500", "NIFTY 500 (Index)", "^CRSLDX"),
     ("India", "NSE", "NIFTY 500", "Hindustan Aeronautics (HAL)", "HAL.NS"),
