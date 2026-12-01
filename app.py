@@ -70,7 +70,7 @@ if not st.session_state.pipeline_executed:
 tab_ledger, tab_analytics = st.tabs(["📋 Master Ledger Workspace", "📈 Cross-Sectional Analytics"])
 
 with tab_ledger:
-    # Cascaded Registry Filters: Country -> Exchange -> Index -> Scrip / Ticker
+    # Cascaded Registry Filters: Country -> Exchange -> Index -> Scrip -> Ticker
     has_scrip_col = "Scrip / Constituent Name" in df.columns
     cols_ui = st.columns(5 if has_scrip_col else 4)
 
@@ -137,9 +137,28 @@ with tab_ledger:
             filtered_df[~is_index_row].drop_duplicates(subset=["Exchange", "yfinance Ticker"]),
         ]).sort_index()
 
-    if "% Difference" in filtered_df.columns and not filtered_df["% Difference"].dropna().empty:
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Tracked Instruments", len(filtered_df))
+    # ==========================================
+    # LIVE COUNT SUMMARY (INDICES + SCRIPS = TOTAL)
+    # ==========================================
+    if has_scrip_col:
+        index_count = int(filtered_df["Scrip / Constituent Name"].str.endswith("(Index)", na=False).sum())
+        scrip_count = len(filtered_df) - index_count
+    else:
+        index_count = len(filtered_df)
+        scrip_count = 0
+
+    total_count = len(filtered_df)
+    breakdown_label = (
+        f"{index_count} Index + {scrip_count} Scrips = {total_count}"
+        if index_count == 1
+        else f"{index_count} Indices + {scrip_count} Scrips = {total_count}"
+    )
+
+    has_live_prices = "% Difference" in filtered_df.columns and not filtered_df["% Difference"].dropna().empty
+
+    if has_live_prices:
+        k1, k2, k3, k4 = st.columns([1.6, 1, 1, 1.2])
+        k1.metric("Selection Breakdown", breakdown_label)
         k2.metric("Advancing (🟢)", int((filtered_df["% Difference"] > 0).sum()))
         k3.metric("Declining (🔴)", int((filtered_df["% Difference"] < 0).sum()))
         last_sync = (
@@ -148,6 +167,11 @@ with tab_ledger:
             else "N/A"
         )
         k4.metric("Last Sync Timestamp", last_sync)
+    else:
+        k1, k2, k3 = st.columns([1.6, 1, 1])
+        k1.metric("Selection Breakdown", breakdown_label)
+        k2.metric("Indices", index_count)
+        k3.metric("Scrips", scrip_count)
 
     base_cols = [
         c for c in ["Country", "Exchange", "Index / Benchmark Name", "Scrip / Constituent Name", "yfinance Ticker"]
@@ -170,7 +194,6 @@ with tab_ledger:
         styled_df = styled_df.map(color_variance, subset=["Price Difference", "% Difference"])
 
     st.dataframe(styled_df, use_container_width=True, hide_index=True, height=560)
-
 # ==========================================
 # POPULATE SIDEBAR PDF DOWNLOAD & EMAIL DISPATCH (FILTERED DATA ONLY)
 # ==========================================
