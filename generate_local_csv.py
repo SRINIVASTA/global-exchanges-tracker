@@ -249,7 +249,7 @@ EXCHANGE_DATA = [
     ("India", "NSE", "NIFTY 500", "BEML", "BEML.NS"),
     ("India", "NSE", "NIFTY 500", "BLS International Services", "BLS.NS"),
     ("India", "NSE", "NIFTY 500", "BSE", "BSE.NS"),
-    ("India", "NSE", "NIFTY 500", "Bagmane Prime Office REIT", "BAGMANE.NS"),
+    ("India", "NSE", "NIFTY 500", "Bagmane Prime Office REIT", "BAGMANE-RR.NS"),
     ("India", "NSE", "NIFTY 500", "Bajaj Auto", "BAJAJ-AUTO.NS"),
     ("India", "NSE", "NIFTY 500", "Bajaj Finance", "BAJFINANCE.NS"),
     ("India", "NSE", "NIFTY 500", "Bajaj Finserv", "BAJAJFINSV.NS"),
