@@ -1,10 +1,9 @@
 import os
-import time
 import smtplib
-from pathlib import Path
 from email.mime.application import MIMEApplication
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from pathlib import Path
 
 
 class EnterpriseEmailService:
@@ -13,48 +12,46 @@ class EnterpriseEmailService:
     @staticmethod
     def send_report(
         recipient_string: str,
-        attachment_path: str,
+        attachment_path: str | Path,
         sender_email: str,
         app_password: str,
-        subject: str = None,
-        body: str = None,
-    ):
-        if not os.path.exists(attachment_path):
-            raise FileNotFoundError(f"Attachment target missing: {attachment_path}")
+        subject: str | None = None,
+        body: str | None = None,
+    ) -> int:
+        file_path = Path(attachment_path)
+        if not file_path.is_file():
+            raise FileNotFoundError(f"Attachment target missing: {file_path}")
 
         recipient_list = [email.strip() for email in recipient_string.split(",") if email.strip()]
         if not recipient_list:
             raise ValueError("No valid recipient email addresses found.")
 
-        email_subject = subject or "Automated Executive Briefing: Global Exchanges Market Matrix"
-        email_body = body or "Team,\n\nPlease find attached the automated Global Stock Exchanges & Indices tracking matrix report."
-
         clean_sender = sender_email.strip()
         clean_password = app_password.replace(" ", "").strip()
 
-        server = smtplib.SMTP("smtp.gmail.com", 587)
-        server.starttls()
-        server.login(clean_sender, clean_password)
+        email_subject = subject or "Automated Executive Briefing: Nifty 500 Market Matrix"
+        email_body = body or "Team,\n\nPlease find attached the automated tracking matrix report."
 
-        for index, receiver in enumerate(recipient_list):
-            msg = MIMEMultipart()
-            msg["From"] = clean_sender
-            msg["To"] = receiver
-            msg["Subject"] = email_subject
+        msg = MIMEMultipart()
+        msg["From"] = clean_sender
+        msg["To"] = clean_sender
+        msg["Subject"] = email_subject
 
-            msg.attach(MIMEText(email_body, "plain"))
+        msg.attach(MIMEText(email_body, "plain"))
 
-            with open(attachment_path, "rb") as f:
-                part = MIMEApplication(f.read(), Name=os.path.basename(attachment_path))
-                part["Content-Disposition"] = f'attachment; filename="{os.path.basename(attachment_path)}"'
-                msg.attach(part)
+        with file_path.open("rb") as f:
+            part = MIMEApplication(f.read(), _subtype="pdf", Name=file_path.name)
+            part["Content-Disposition"] = f'attachment; filename="{file_path.name}"'
+            msg.attach(part)
 
-            server.sendmail(clean_sender, receiver, msg.as_string())
+        server = smtplib.SMTP("://gmail.com", 587, timeout=30)
+        try:
+            server.starttls()
+            server.login(clean_sender, clean_password)
+            server.sendmail(clean_sender, recipient_list, msg.as_string())
+        finally:
+            server.quit()
 
-            if len(recipient_list) > 1 and index < len(recipient_list) - 1:
-                time.sleep(1)
-
-        server.quit()
         return len(recipient_list)
 
 
@@ -77,7 +74,7 @@ def send_report_email(pdf_path: Path, secrets_dict: dict | None = None) -> tuple
     try:
         sent_count = EnterpriseEmailService.send_report(
             recipient_string=recipient_string,
-            attachment_path=str(pdf_path),
+            attachment_path=pdf_path,
             sender_email=str(sender),
             app_password=str(password),
         )
