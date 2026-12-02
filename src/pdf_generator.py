@@ -1,6 +1,7 @@
 import io
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+import matplotlib
 import pandas as pd
 from PIL import Image as PILImage
 from reportlab.lib import colors
@@ -8,6 +9,8 @@ from reportlab.lib.pagesizes import portrait, A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     SimpleDocTemplate,
     Table,
@@ -29,6 +32,16 @@ CURRENCY_MAP = {
     "UK": "£",
     "Germany": "€",
 }
+
+# Register Unicode TTF fonts from Matplotlib so ₹, ▲, ▼ render cleanly
+_MPL_FONTS = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
+pdfmetrics.registerFont(TTFont("DejaVuSans", str(_MPL_FONTS / "DejaVuSans.ttf")))
+pdfmetrics.registerFont(TTFont("DejaVuSans-Bold", str(_MPL_FONTS / "DejaVuSans-Bold.ttf")))
+pdfmetrics.registerFontFamily(
+    "DejaVuSans",
+    normal="DejaVuSans",
+    bold="DejaVuSans-Bold",
+)
 
 
 def _find_logo_path() -> Path | None:
@@ -70,15 +83,10 @@ def _draw_header_footer(canvas, doc):
     # 1. Left Logo (Auto-trimmed for both transparent and white padding)
     logo_size = 48
     logo_y = top_y - 46
+    text_x = margin
     if logo_path:
         with PILImage.open(logo_path) as im:
             im = im.convert("RGBA")
-            # Build a mask of pixels that are neither transparent nor pure white
-            bg = PILImage.new("RGBA", im.size, (255, 255, 255, 255))
-            diff = PILImage.eval(
-                PILImage.blend(im, bg, 0.0),
-                lambda p: p,
-            )
             alpha_mask = im.split()[3]
             gray_mask = im.convert("L").point(lambda p: 255 if p < 245 else 0)
             combined_mask = PILImage.eval(
@@ -235,13 +243,13 @@ def generate_pdf_report(
     # Build title automatically from active selection
     if not report_title:
         if "Index / Benchmark Name" in export_df.columns and export_df["Index / Benchmark Name"].nunique() == 1:
-            idx_name = str(export_df["Index / Benchmark Name"].dropna().iloc)
+            idx_name = str(export_df["Index / Benchmark Name"].dropna().iloc[0])
             report_title = f"Filtered {idx_name} Market Performance Ledger"
         elif "Exchange" in export_df.columns and export_df["Exchange"].nunique() == 1:
-            ex_name = str(export_df["Exchange"].dropna().iloc)
+            ex_name = str(export_df["Exchange"].dropna().iloc[0])
             report_title = f"Filtered {ex_name} Market Performance Ledger"
         elif "Country" in export_df.columns and export_df["Country"].nunique() == 1:
-            ctry_name = str(export_df["Country"].dropna().iloc)
+            ctry_name = str(export_df["Country"].dropna().iloc[0])
             report_title = f"Filtered {ctry_name} Market Performance Ledger"
         else:
             report_title = "Filtered Global Exchanges Market Performance Ledger"
@@ -290,7 +298,7 @@ def generate_pdf_report(
         "LedgerTitle",
         parent=styles["Title"],
         alignment=TA_LEFT,
-        fontName="Helvetica-Bold",
+        fontName="DejaVuSans-Bold",
         fontSize=15,
         textColor=colors.HexColor("#0B1F3A"),
         spaceAfter=4,
@@ -299,7 +307,7 @@ def generate_pdf_report(
         "LedgerSubtitle",
         parent=styles["Normal"],
         alignment=TA_LEFT,
-        fontName="Helvetica",
+        fontName="DejaVuSans",
         fontSize=9,
         textColor=colors.HexColor("#475569"),
         spaceAfter=10,
@@ -307,7 +315,7 @@ def generate_pdf_report(
     th_style = ParagraphStyle(
         "TableHeader",
         parent=styles["Normal"],
-        fontName="Helvetica-Bold",
+        fontName="DejaVuSans-Bold",
         fontSize=8.5,
         textColor=colors.white,
         leading=11,
@@ -315,7 +323,7 @@ def generate_pdf_report(
     cell_bold = ParagraphStyle(
         "CellBold",
         parent=styles["Normal"],
-        fontName="Helvetica-Bold",
+        fontName="DejaVuSans-Bold",
         fontSize=8.5,
         textColor=colors.HexColor("#0B1F3A"),
         leading=11,
@@ -323,7 +331,7 @@ def generate_pdf_report(
     cell_norm = ParagraphStyle(
         "CellNorm",
         parent=styles["Normal"],
-        fontName="Helvetica",
+        fontName="DejaVuSans",
         fontSize=8.5,
         textColor=colors.HexColor("#1e293b"),
         leading=11,
