@@ -12,7 +12,10 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    BaseDocTemplate,
+    PageTemplate,
+    Frame,
+    NextPageTemplate,
     Table,
     TableStyle,
     Paragraph,
@@ -363,14 +366,49 @@ def generate_pdf_report(
         "up/down": 0.90,
     }
 
-    doc = SimpleDocTemplate(
+    page_w, page_h = portrait(A4)
+    margin = 36
+    bottom_margin = 62
+
+    doc = BaseDocTemplate(
         str(OUTPUT_PDF),
         pagesize=portrait(A4),
-        rightMargin=36,
-        leftMargin=36,
+        rightMargin=margin,
+        leftMargin=margin,
         topMargin=98,
-        bottomMargin=62,
+        bottomMargin=bottom_margin,
     )
+
+    # Frame 1: Starts below full header (topMargin = 98)
+    frame_first = Frame(
+        margin,
+        bottom_margin,
+        page_w - 2 * margin,
+        page_h - 98 - bottom_margin,
+        id="first_frame",
+        leftPadding=0,
+        rightPadding=0,
+        topPadding=0,
+        bottomPadding=0,
+    )
+
+    # Frame 2+: Starts right below compact header line at page_h - 38 (topMargin = 50)
+    frame_later = Frame(
+        margin,
+        bottom_margin,
+        page_w - 2 * margin,
+        page_h - 50 - bottom_margin,
+        id="later_frame",
+        leftPadding=0,
+        rightPadding=0,
+        topPadding=0,
+        bottomPadding=0,
+    )
+
+    doc.addPageTemplates([
+        PageTemplate(id="FirstPage", frames=[frame_first], onPage=_draw_first_page),
+        PageTemplate(id="LaterPages", frames=[frame_later], onPage=_draw_later_pages),
+    ])
 
     styles = getSampleStyleSheet()
     th_style = ParagraphStyle(
@@ -398,7 +436,8 @@ def generate_pdf_report(
         leading=11,
     )
 
-    elements = [Spacer(1, 4)]
+    # Switch automatically to LaterPages template as soon as Page 1 overflows
+    elements = [NextPageTemplate("LaterPages"), Spacer(1, 4)]
 
     headers = [Paragraph(header_display_map[col], th_style) for col in active_cols]
     table_data = [headers]
@@ -463,5 +502,5 @@ def generate_pdf_report(
     ]))
 
     elements.append(table)
-    doc.build(elements, onFirstPage=_draw_first_page, onLaterPages=_draw_later_pages)
+    doc.build(elements)
     return OUTPUT_PDF
