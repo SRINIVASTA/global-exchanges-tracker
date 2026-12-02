@@ -159,7 +159,7 @@ EXCHANGE_DATA = [
     ("India", "NSE", "NIFTY 50", "State Bank of India", "SBIN.NS"),
     ("India", "NSE", "NIFTY 50", "Sun Pharma", "SUNPHARMA.NS"),
     ("India", "NSE", "NIFTY 50", "Tata Consumer Products", "TATACONSUM.NS"),
-    ("India", "NSE", "NIFTY 50", "Tata Motors", "TATAMOTORS.NS"),
+    ("India", "NSE", "NIFTY 50", "Tata Motors Passenger Vehicles", "TMPV.NS"),
     ("India", "NSE", "NIFTY 50", "Tata Steel", "TATASTEEL.NS"),
     ("India", "NSE", "NIFTY 50", "TCS", "TCS.NS"),
     ("India", "NSE", "NIFTY 50", "Tech Mahindra", "TECHM.NS"),
