@@ -74,7 +74,6 @@ with st.sidebar:
     )
     pdf_slot = st.empty()
     email_slot = st.empty()
-
 # ==========================================
 # MAIN DESKTOP WORKSPACE
 # ==========================================
@@ -134,6 +133,42 @@ with tab_ledger:
             options=ticker_pool["yfinance Ticker"].dropna().unique().tolist(),
             default=[],
         )
+
+    # ==========================================
+    # CLOSE PRICE RANGE FILTER (E.G., 100 TO 1000)
+    # ==========================================
+    has_price_col = "Last Closing Price" in df.columns and not df["Last Closing Price"].dropna().empty
+    p_col1, p_col2, p_col3, p_col4 = st.columns([1.2, 1.0, 1.0, 1.3])
+    with p_col1:
+        enable_price_filter = st.checkbox(
+            "💰 Filter by Close Price Range",
+            value=False,
+            disabled=not has_price_col,
+            help="Execute live ingestion first to filter scrips by closing price.",
+        )
+    with p_col2:
+        min_price = st.number_input(
+            "Min Close Price",
+            min_value=0.0,
+            value=100.0,
+            step=50.0,
+            disabled=not (has_price_col and enable_price_filter),
+        )
+    with p_col3:
+        max_price = st.number_input(
+            "Max Close Price",
+            min_value=0.0,
+            value=1000.0,
+            step=50.0,
+            disabled=not (has_price_col and enable_price_filter),
+        )
+    with p_col4:
+        keep_benchmark_index = st.checkbox(
+            "Keep Parent Index Row",
+            value=False,
+            disabled=not (has_price_col and enable_price_filter and has_scrip_col),
+        )
+
     filtered_df = df.copy()
     if selected_countries:
         filtered_df = filtered_df[filtered_df["Country"].isin(selected_countries)]
@@ -153,6 +188,17 @@ with tab_ledger:
             filtered_df[is_index_row],
             filtered_df[~is_index_row].drop_duplicates(subset=["Exchange", "yfinance Ticker"]),
         ]).sort_index()
+
+    # Apply Close Price Range Filter
+    if has_price_col and enable_price_filter:
+        low_p, high_p = min(min_price, max_price), max(min_price, max_price)
+        prices = pd.to_numeric(filtered_df["Last Closing Price"], errors="coerce")
+        price_mask = prices.notna() & (prices >= low_p) & (prices <= high_p)
+        if keep_benchmark_index and has_scrip_col:
+            idx_mask = filtered_df["Scrip / Constituent Name"].str.endswith("(Index)", na=False)
+            filtered_df = filtered_df[price_mask | idx_mask]
+        else:
+            filtered_df = filtered_df[price_mask]
 
     # ==========================================
     # LIVE COUNT SUMMARY (INDICES + SCRIPS = TOTAL)
@@ -229,6 +275,10 @@ elif selected_countries:
 else:
     active_label = "Global Exchanges"
 
+if has_price_col and enable_price_filter:
+    low_p, high_p = min(min_price, max_price), max(min_price, max_price)
+    active_label = f"{active_label} (Price {low_p:g}-{high_p:g})"
+
 pdf_title = f"Filtered {active_label} Market Performance Ledger"
 filtered_pdf_path = generate_pdf_report(
     filtered_df,
@@ -240,7 +290,13 @@ filtered_pdf_path = generate_pdf_report(
 with open(filtered_pdf_path, "rb") as f:
     filtered_pdf_bytes = f.read()
 
-safe_prefix = active_label.replace(", ", "_").replace(" ", "_").replace("/", "_")
+safe_prefix = (
+    active_label.replace(", ", "_")
+    .replace(" ", "_")
+    .replace("/", "_")
+    .replace("(", "")
+    .replace(")", "")
+)
 ist_stamp = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y%m%d_%H%M_IST")
 dynamic_pdf_name = f"{safe_prefix}_Filtered_Performance_{ist_stamp}.pdf"
 
