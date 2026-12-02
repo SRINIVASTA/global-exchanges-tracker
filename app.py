@@ -135,38 +135,32 @@ with tab_ledger:
         )
 
     # ==========================================
-    # CLOSE PRICE RANGE FILTER (E.G., 100 TO 1000)
+    # OPTIONAL CLOSE PRICE INPUTS (BLANK BY DEFAULT)
     # ==========================================
     has_price_col = "Last Closing Price" in df.columns and not df["Last Closing Price"].dropna().empty
-    p_col1, p_col2, p_col3, p_col4 = st.columns([1.2, 1.0, 1.0, 1.3])
+    p_col1, p_col2, p_col3 = st.columns([1.2, 1.2, 2.6])
     with p_col1:
-        enable_price_filter = st.checkbox(
-            "💰 Filter by Close Price Range",
-            value=False,
-            disabled=not has_price_col,
-            help="Execute live ingestion first to filter scrips by closing price.",
-        )
-    with p_col2:
         min_price = st.number_input(
             "Min Close Price",
             min_value=0.0,
-            value=100.0,
-            step=50.0,
-            disabled=not (has_price_col and enable_price_filter),
+            value=None,
+            placeholder="e.g. 100",
+            disabled=not has_price_col,
         )
-    with p_col3:
+    with p_col2:
         max_price = st.number_input(
             "Max Close Price",
             min_value=0.0,
-            value=1000.0,
-            step=50.0,
-            disabled=not (has_price_col and enable_price_filter),
+            value=None,
+            placeholder="e.g. 1000",
+            disabled=not has_price_col,
         )
-    with p_col4:
+    with p_col3:
+        st.write("")
         keep_benchmark_index = st.checkbox(
             "Keep Parent Index Row",
             value=False,
-            disabled=not (has_price_col and enable_price_filter and has_scrip_col),
+            disabled=not (has_price_col and has_scrip_col and (min_price is not None or max_price is not None)),
         )
 
     filtered_df = df.copy()
@@ -189,11 +183,15 @@ with tab_ledger:
             filtered_df[~is_index_row].drop_duplicates(subset=["Exchange", "yfinance Ticker"]),
         ]).sort_index()
 
-    # Apply Close Price Range Filter
-    if has_price_col and enable_price_filter:
-        low_p, high_p = min(min_price, max_price), max(min_price, max_price)
+    # Apply Close Price Filter only when user enters Min and/or Max
+    if has_price_col and (min_price is not None or max_price is not None):
         prices = pd.to_numeric(filtered_df["Last Closing Price"], errors="coerce")
-        price_mask = prices.notna() & (prices >= low_p) & (prices <= high_p)
+        price_mask = prices.notna()
+        if min_price is not None:
+            price_mask = price_mask & (prices >= min_price)
+        if max_price is not None:
+            price_mask = price_mask & (prices <= max_price)
+
         if keep_benchmark_index and has_scrip_col:
             idx_mask = filtered_df["Scrip / Constituent Name"].str.endswith("(Index)", na=False)
             filtered_df = filtered_df[price_mask | idx_mask]
