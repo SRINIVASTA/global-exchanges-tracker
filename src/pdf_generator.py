@@ -1,4 +1,5 @@
 import io
+import tomllib
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import matplotlib
@@ -21,6 +22,20 @@ from reportlab.platypus import (
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_PDF = ROOT_DIR / "Global_Exchanges_Master_Report.pdf"
+
+
+def _load_brand_config() -> dict:
+    for candidate in [
+        ROOT_DIR / "config.toml",
+        ROOT_DIR / "secrets.toml",
+        ROOT_DIR / ".streamlit" / "secrets.toml",
+        ROOT_DIR / ".streamlit" / "config.toml",
+    ]:
+        if candidate.exists():
+            with open(candidate, "rb") as f:
+                return tomllib.load(f)
+    return {}
+
 
 CURRENCY_MAP = {
     "India": "₹",
@@ -68,19 +83,73 @@ def _find_qr_path() -> Path | None:
     return None
 
 
-def _draw_header_footer(canvas, doc):
+def _draw_footer(canvas, doc, cfg: dict):
+    page_w, _ = A4
+    margin = 36
+    brand_navy = colors.HexColor("#0B1F3A")
+    brand_slate = colors.HexColor("#475569")
+
+    hdr = cfg.get("header", {})
+    ftr = cfg.get("footer", {})
+
+    email_str = hdr.get("username", "")
+    phone_str = hdr.get("phone", "")
+    footer_company = ftr.get("company_name", "")
+    footer_founder = ftr.get("founder_name", "")
+    footer_services = ftr.get("services", "")
+    footer_location = ftr.get("location", "")
+
+    footer_y = 38
+    canvas.setStrokeColor(colors.HexColor("#cbd5e1"))
+    canvas.setLineWidth(0.8)
+    canvas.line(margin, footer_y + 12, page_w - margin, footer_y + 12)
+
+    footer_title = " — ".join(filter(None, [footer_company, footer_founder]))
+    if footer_title:
+        canvas.setFillColor(brand_navy)
+        canvas.setFont("Helvetica-Bold", 8.5)
+        canvas.drawString(margin, footer_y, footer_title)
+
+    canvas.setFillColor(brand_slate)
+    canvas.setFont("Helvetica", 8)
+    if footer_services:
+        canvas.drawString(margin, footer_y - 11, footer_services)
+
+    footer_contact_line = " | ".join(filter(None, [email_str, phone_str, footer_location]))
+    if footer_contact_line:
+        canvas.drawString(margin, footer_y - 21, footer_contact_line)
+
+    canvas.drawRightString(page_w - margin, footer_y - 5, f"Page {doc.page}")
+
+    # Bottom Navy Accent Bar
+    canvas.setFillColor(brand_navy)
+    canvas.rect(0, 0, page_w, 8, fill=1, stroke=0)
+
+
+def _draw_first_page(canvas, doc):
     canvas.saveState()
     page_w, page_h = A4
     margin = 36
     brand_navy = colors.HexColor("#0B1F3A")
     brand_slate = colors.HexColor("#475569")
 
-    # Top Header Band
+    cfg = _load_brand_config()
+    hdr = cfg.get("header", {})
+
+    company_name = hdr.get("company_name", "")
+    tagline = hdr.get("tagline", "")
+    founder_name = hdr.get("founder_name", "")
+    founder_title = hdr.get("founder_title", "")
+    address_str = hdr.get("address", "")
+    email_str = hdr.get("username", "")
+    phone_str = hdr.get("phone", "")
+    qr_label = hdr.get("qr_label", "")
+
     top_y = page_h - 28
     logo_path = _find_logo_path()
     qr_path = _find_qr_path()
 
-    # 1. Left Logo (Auto-trimmed for both transparent and white padding)
+    # 1. Left Logo
     logo_size = 48
     logo_y = top_y - 46
     text_x = margin
@@ -110,44 +179,53 @@ def _draw_header_footer(canvas, doc):
             )
         text_x = margin + logo_size + 10
 
-    # 2. Left Company, Founder & Location Block (with Navy Location Pin Emblem)
-    canvas.setFillColor(brand_navy)
-    canvas.setFont("Helvetica-Bold", 13.5)
-    canvas.drawString(text_x, top_y - 10, "TANAKALA AI SOLUTIONS")
+    # 2. Left Company, Founder & Location Block
+    if company_name:
+        canvas.setFillColor(brand_navy)
+        canvas.setFont("Helvetica-Bold", 13.5)
+        canvas.drawString(text_x, top_y - 10, company_name)
 
-    canvas.setFillColor(colors.HexColor("#1e293b"))
-    canvas.setFont("Helvetica", 8.5)
-    canvas.drawString(text_x, top_y - 21, "Custom AI & Tailor-Made Application Development")
+    if tagline:
+        canvas.setFillColor(colors.HexColor("#1e293b"))
+        canvas.setFont("Helvetica", 8.5)
+        canvas.drawString(text_x, top_y - 21, tagline)
 
-    canvas.setFillColor(brand_navy)
-    canvas.setFont("Helvetica-Bold", 8.5)
-    canvas.drawString(text_x, top_y - 33, "Appala Srinivas Tanakala")
-    canvas.setFillColor(brand_slate)
-    canvas.setFont("Helvetica", 8)
-    canvas.drawString(text_x + 106, top_y - 33, "| Founder & Principal AI Developer")
+    if founder_name:
+        canvas.setFillColor(brand_navy)
+        canvas.setFont("Helvetica-Bold", 8.5)
+        canvas.drawString(text_x, top_y - 33, founder_name)
+        if founder_title:
+            founder_w = canvas.stringWidth(founder_name, "Helvetica-Bold", 8.5)
+            canvas.setFillColor(brand_slate)
+            canvas.setFont("Helvetica", 8)
+            canvas.drawString(text_x + founder_w + 4, top_y - 33, f"| {founder_title}")
+    elif founder_title:
+        canvas.setFillColor(brand_slate)
+        canvas.setFont("Helvetica", 8)
+        canvas.drawString(text_x, top_y - 33, founder_title)
 
-    # Draw Navy Location Pin Emblem next to address
-    pin_cx = text_x + 3.5
-    pin_cy = top_y - 40.2
-    canvas.setFillColor(brand_navy)
-    canvas.circle(pin_cx, pin_cy, 3.0, fill=1, stroke=0)
-    pin_tip = canvas.beginPath()
-    pin_tip.moveTo(pin_cx - 2.6, pin_cy - 1.0)
-    pin_tip.lineTo(pin_cx + 2.6, pin_cy - 1.0)
-    pin_tip.lineTo(pin_cx, pin_cy - 5.2)
-    pin_tip.close()
-    canvas.drawPath(pin_tip, stroke=0, fill=1)
-    canvas.setFillColor(colors.white)
-    canvas.circle(pin_cx, pin_cy, 1.1, fill=1, stroke=0)
+    if address_str:
+        pin_cx = text_x + 3.5
+        pin_cy = top_y - 40.2
+        canvas.setFillColor(brand_navy)
+        canvas.circle(pin_cx, pin_cy, 3.0, fill=1, stroke=0)
+        pin_tip = canvas.beginPath()
+        pin_tip.moveTo(pin_cx - 2.6, pin_cy - 1.0)
+        pin_tip.lineTo(pin_cx + 2.6, pin_cy - 1.0)
+        pin_tip.lineTo(pin_cx, pin_cy - 5.2)
+        pin_tip.close()
+        canvas.drawPath(pin_tip, stroke=0, fill=1)
+        canvas.setFillColor(colors.white)
+        canvas.circle(pin_cx, pin_cy, 1.1, fill=1, stroke=0)
 
-    canvas.setFillColor(brand_slate)
-    canvas.setFont("Helvetica", 8)
-    canvas.drawString(text_x + 10, top_y - 43.5, "Visakhapatnam, Andhra Pradesh, India")
+        canvas.setFillColor(brand_slate)
+        canvas.setFont("Helvetica", 8)
+        canvas.drawString(text_x + 10, top_y - 43.5, address_str)
 
-    # 3. Top-Right QR Code + "Scan for Portfolio & Website" Caption
+    # 3. Top-Right QR Code + Caption
     if qr_path:
         qr_size = 42
-        qr_x = page_w - margin - qr_size - 12
+        qr_x = page_w - margin - qr_size - 6
         qr_y = top_y - 40
         canvas.drawImage(
             str(qr_path),
@@ -158,76 +236,86 @@ def _draw_header_footer(canvas, doc):
             preserveAspectRatio=True,
             mask="auto",
         )
-        canvas.setFillColor(brand_navy)
-        canvas.setFont("Helvetica", 6.2)
-        canvas.drawCentredString(qr_x + (qr_size / 2), qr_y - 7, "Scan for Portfolio & Website")
+        if qr_label:
+            canvas.setFillColor(brand_navy)
+            canvas.setFont("Helvetica", 6.2)
+            canvas.drawCentredString(qr_x + (qr_size / 2), qr_y - 7, qr_label)
         contact_right_x = qr_x - 14
     else:
         contact_right_x = page_w - margin
 
-    # 4. Right Contact & IST Timestamp Block (with Vector Envelope & Phone Emblems)
+    # 4. Right Contact & IST Timestamp Block
     ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %I:%M %p IST")
     canvas.setFillColor(colors.HexColor("#1e293b"))
     canvas.setFont("Helvetica", 8)
 
-    email_str = "tasrinivass@gmail.com"
-    phone_str = "+91-8897415303"
-    gen_str = f"Generated: {ist_now}"
+    if email_str:
+        canvas.drawRightString(contact_right_x, top_y - 11, email_str)
+        email_w = canvas.stringWidth(email_str, "Helvetica", 8)
+        env_x = contact_right_x - email_w - 13
+        env_y = top_y - 11.5
+        canvas.setFillColor(brand_navy)
+        canvas.roundRect(env_x, env_y, 9.5, 6.5, 1, fill=1, stroke=0)
+        canvas.setStrokeColor(colors.white)
+        canvas.setLineWidth(0.8)
+        p = canvas.beginPath()
+        p.moveTo(env_x + 0.8, env_y + 5.8)
+        p.lineTo(env_x + 4.75, env_y + 2.8)
+        p.lineTo(env_x + 8.7, env_y + 5.8)
+        canvas.drawPath(p, stroke=1, fill=0)
 
-    canvas.drawRightString(contact_right_x, top_y - 11, email_str)
-    canvas.drawRightString(contact_right_x, top_y - 22, phone_str)
-    canvas.drawRightString(contact_right_x, top_y - 33, gen_str)
+    if phone_str:
+        canvas.setFillColor(colors.HexColor("#1e293b"))
+        canvas.drawRightString(contact_right_x, top_y - 22, phone_str)
+        phone_w = canvas.stringWidth(phone_str, "Helvetica", 8)
+        ph_x = contact_right_x - phone_w - 12
+        ph_y = top_y - 22.5
+        canvas.setFillColor(brand_navy)
+        canvas.circle(ph_x + 4.5, ph_y + 3.2, 4.3, fill=1, stroke=0)
+        canvas.setStrokeColor(colors.white)
+        canvas.setLineWidth(1.1)
+        canvas.arc(ph_x + 2.3, ph_y + 1.0, ph_x + 6.7, ph_y + 5.4, 45, 180)
 
-    # Navy Envelope Emblem next to Email
-    email_w = canvas.stringWidth(email_str, "Helvetica", 8)
-    env_x = contact_right_x - email_w - 13
-    env_y = top_y - 11.5
-    canvas.setFillColor(brand_navy)
-    canvas.roundRect(env_x, env_y, 9.5, 6.5, 1, fill=1, stroke=0)
-    canvas.setStrokeColor(colors.white)
-    canvas.setLineWidth(0.8)
-    p = canvas.beginPath()
-    p.moveTo(env_x + 0.8, env_y + 5.8)
-    p.lineTo(env_x + 4.75, env_y + 2.8)
-    p.lineTo(env_x + 8.7, env_y + 5.8)
-    canvas.drawPath(p, stroke=1, fill=0)
-
-    # Navy Phone Emblem next to Phone Number (crisp vector handset curve)
-    phone_w = canvas.stringWidth(phone_str, "Helvetica", 8)
-    ph_x = contact_right_x - phone_w - 12
-    ph_y = top_y - 22.5
-    canvas.setFillColor(brand_navy)
-    canvas.circle(ph_x + 4.5, ph_y + 3.2, 4.3, fill=1, stroke=0)
-    canvas.setStrokeColor(colors.white)
-    canvas.setLineWidth(1.1)
-    canvas.arc(ph_x + 2.3, ph_y + 1.0, ph_x + 6.7, ph_y + 5.4, 45, 180)
+    canvas.setFillColor(colors.HexColor("#1e293b"))
+    canvas.drawRightString(contact_right_x, top_y - 33, f"Generated: {ist_now}")
 
     # Header Divider Line
     canvas.setStrokeColor(brand_navy)
     canvas.setLineWidth(1.2)
     canvas.line(margin, top_y - 52, page_w - margin, top_y - 52)
 
-    # Bottom Footer Band
-    footer_y = 38
+    # Full Footer
+    _draw_footer(canvas, doc, cfg)
+    canvas.restoreState()
+
+
+def _draw_later_pages(canvas, doc):
+    canvas.saveState()
+    page_w, page_h = A4
+    margin = 36
+    brand_navy = colors.HexColor("#0B1F3A")
+
+    cfg = _load_brand_config()
+    company_name = cfg.get("header", {}).get("company_name", "")
+
+    # Compact Header on Page 2+ (Company Name in small font + thin divider)
+    if company_name:
+        canvas.setFillColor(brand_navy)
+        canvas.setFont("Helvetica-Bold", 8.5)
+        canvas.drawString(margin, page_h - 32, company_name)
+
     canvas.setStrokeColor(colors.HexColor("#cbd5e1"))
     canvas.setLineWidth(0.8)
-    canvas.line(margin, footer_y + 12, page_w - margin, footer_y + 12)
+    canvas.line(margin, page_h - 38, page_w - margin, page_h - 38)
 
-    canvas.setFillColor(brand_navy)
-    canvas.setFont("Helvetica-Bold", 8.5)
-    canvas.drawString(margin, footer_y, "TANAKALA AI SOLUTIONS — Appala Srinivas Tanakala")
-
-    canvas.setFillColor(brand_slate)
-    canvas.setFont("Helvetica", 8)
-    canvas.drawString(margin, footer_y - 11, "Web Apps • Mobile Apps • AI Automation • Custom Software")
-    canvas.drawString(margin, footer_y - 21, "tasrinivass@gmail.com | +91-8897415303 | Visakhapatnam, Andhra Pradesh, India")
-    canvas.drawRightString(page_w - margin, footer_y - 5, f"Page {doc.page}")
-
-    # Bottom Navy Accent Bar
-    canvas.setFillColor(brand_navy)
-    canvas.rect(0, 0, page_w, 8, fill=1, stroke=0)
-
+    # Full Footer on all pages
+    _draw_footer(canvas, doc, cfg)
     canvas.restoreState()
+---
+
+### Block 2: Report Builder (`generate_pdf_report` wired to `onFirstPage` & `onLaterPages`)
+
+```python
 def generate_pdf_report(
     df: pd.DataFrame,
     report_title: str | None = None,
@@ -240,7 +328,6 @@ def generate_pdf_report(
         export_df["Last Closing Price"] = export_df["Last_Price"]
         export_df["Price Change"] = (export_df["Last_Price"] - export_df["Prev_Close"]).round(2)
 
-    # Build title automatically from active selection
     if not report_title:
         if "Index / Benchmark Name" in export_df.columns and export_df["Index / Benchmark Name"].nunique() == 1:
             idx_name = str(export_df["Index / Benchmark Name"].dropna().iloc[0])
@@ -294,24 +381,6 @@ def generate_pdf_report(
     )
 
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        "LedgerTitle",
-        parent=styles["Title"],
-        alignment=TA_LEFT,
-        fontName="DejaVuSans-Bold",
-        fontSize=15,
-        textColor=colors.HexColor("#0B1F3A"),
-        spaceAfter=4,
-    )
-    subtitle_style = ParagraphStyle(
-        "LedgerSubtitle",
-        parent=styles["Normal"],
-        alignment=TA_LEFT,
-        fontName="DejaVuSans",
-        fontSize=9,
-        textColor=colors.HexColor("#475569"),
-        spaceAfter=10,
-    )
     th_style = ParagraphStyle(
         "TableHeader",
         parent=styles["Normal"],
@@ -402,5 +471,5 @@ def generate_pdf_report(
     ]))
 
     elements.append(table)
-    doc.build(elements, onFirstPage=_draw_header_footer, onLaterPages=_draw_header_footer)
+    doc.build(elements, onFirstPage=_draw_first_page, onLaterPages=_draw_later_pages)
     return OUTPUT_PDF
