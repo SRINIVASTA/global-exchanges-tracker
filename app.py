@@ -273,9 +273,10 @@ elif selected_countries:
 else:
     active_label = "Global Exchanges"
 
-if has_price_col and enable_price_filter:
-    low_p, high_p = min(min_price, max_price), max(min_price, max_price)
-    active_label = f"{active_label} (Price {low_p:g}-{high_p:g})"
+if has_price_col and (min_price is not None or max_price is not None):
+    low_str = f"{min_price:g}" if min_price is not None else "0"
+    high_str = f"{max_price:g}" if max_price is not None else "Max"
+    active_label = f"{active_label} (Price {low_str}-{high_str})"
 
 pdf_title = f"Filtered {active_label} Market Performance Ledger"
 filtered_pdf_path = generate_pdf_report(
