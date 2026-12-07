@@ -960,6 +960,92 @@ EXCHANGE_DATA = [
     ("India", "NSE", "NIFTY PSU Bank", "Union Bank of India", "UNIONBANK.NS", "Financial Services"),
 
     # ==========================================
+    # INDIA - NSE: ADDITIONAL THEMATIC & SECTORAL INDICES
+    # ==========================================
+    ("India", "NSE", "NIFTY Infrastructure", "NIFTY Infrastructure (Index)", "^CNXINFRA", "Index"),
+    ("India", "NSE", "NIFTY Infrastructure", "Adani Ports and Special Economic Zone", "ADANIPORTS.NS", "Services"),
+    ("India", "NSE", "NIFTY Infrastructure", "Bharti Airtel", "BHARTIARTL.NS", "Telecommunication"),
+    ("India", "NSE", "NIFTY Infrastructure", "DLF", "DLF.NS", "Realty"),
+    ("India", "NSE", "NIFTY Infrastructure", "GMR Airports", "GMRAIRPORT.NS", "Services"),
+    ("India", "NSE", "NIFTY Infrastructure", "Grasim Industries", "GRASIM.NS", "Construction Materials"),
+    ("India", "NSE", "NIFTY Infrastructure", "Indian Hotels Co.", "INDHOTEL.NS", "Consumer Services"),
+    ("India", "NSE", "NIFTY Infrastructure", "Indus Towers", "INDUSTOWER.NS", "Telecommunication"),
+    ("India", "NSE", "NIFTY Infrastructure", "InterGlobe Aviation", "INDIGO.NS", "Services"),
+    ("India", "NSE", "NIFTY Infrastructure", "Larsen & Toubro", "LT.NS", "Construction"),
+    ("India", "NSE", "NIFTY Infrastructure", "NTPC", "NTPC.NS", "Power"),
+    ("India", "NSE", "NIFTY Infrastructure", "Oil & Natural Gas Corporation", "ONGC.NS", "Oil, Gas & Consumable Fuels"),
+    ("India", "NSE", "NIFTY Infrastructure", "Power Grid Corporation of India", "POWERGRID.NS", "Power"),
+    ("India", "NSE", "NIFTY Infrastructure", "Reliance Industries", "RELIANCE.NS", "Oil, Gas & Consumable Fuels"),
+    ("India", "NSE", "NIFTY Infrastructure", "UltraTech Cement", "ULTRACEMCO.NS", "Construction Materials"),
+
+    ("India", "NSE", "NIFTY Commodities", "NIFTY Commodities (Index)", "^CNXCMDT", "Index"),
+    ("India", "NSE", "NIFTY Commodities", "ACC", "ACC.NS", "Construction Materials"),
+    ("India", "NSE", "NIFTY Commodities", "Ambuja Cements", "AMBUJACEM.NS", "Construction Materials"),
+    ("India", "NSE", "NIFTY Commodities", "Coal India", "COALINDIA.NS", "Oil, Gas & Consumable Fuels"),
+    ("India", "NSE", "NIFTY Commodities", "Grasim Industries", "GRASIM.NS", "Construction Materials"),
+    ("India", "NSE", "NIFTY Commodities", "Hindalco Industries", "HINDALCO.NS", "Metals & Mining"),
+    ("India", "NSE", "NIFTY Commodities", "JSW Steel", "JSWSTEEL.NS", "Metals & Mining"),
+    ("India", "NSE", "NIFTY Commodities", "Jindal Steel", "JINDALSTEL.NS", "Metals & Mining"),
+    ("India", "NSE", "NIFTY Commodities", "NTPC", "NTPC.NS", "Power"),
+    ("India", "NSE", "NIFTY Commodities", "Oil & Natural Gas Corporation", "ONGC.NS", "Oil, Gas & Consumable Fuels"),
+    ("India", "NSE", "NIFTY Commodities", "PI Industries", "PIIND.NS", "Chemicals"),
+    ("India", "NSE", "NIFTY Commodities", "Reliance Industries", "RELIANCE.NS", "Oil, Gas & Consumable Fuels"),
+    ("India", "NSE", "NIFTY Commodities", "SRF", "SRF.NS", "Chemicals"),
+    ("India", "NSE", "NIFTY Commodities", "Tata Steel", "TATASTEEL.NS", "Metals & Mining"),
+    ("India", "NSE", "NIFTY Commodities", "UPL", "UPL.NS", "Chemicals"),
+    ("India", "NSE", "NIFTY Commodities", "UltraTech Cement", "ULTRACEMCO.NS", "Construction Materials"),
+    ("India", "NSE", "NIFTY Commodities", "Vedanta", "VEDL.NS", "Metals & Mining"),
+
+    ("India", "NSE", "NIFTY Consumption", "NIFTY Consumption (Index)", "^CNXCONSUM", "Index"),
+    ("India", "NSE", "NIFTY Consumption", "Apollo Hospitals Enterprise", "APOLLOHOSP.NS", "Healthcare"),
+    ("India", "NSE", "NIFTY Consumption", "Asian Paints", "ASIANPAINT.NS", "Consumer Durables"),
+    ("India", "NSE", "NIFTY Consumption", "Avenue Supermarts", "DMART.NS", "Consumer Services"),
+    ("India", "NSE", "NIFTY Consumption", "Bajaj Auto", "BAJAJ-AUTO.NS", "Automobile and Auto Components"),
+    ("India", "NSE", "NIFTY Consumption", "Bharti Airtel", "BHARTIARTL.NS", "Telecommunication"),
+    ("India", "NSE", "NIFTY Consumption", "Britannia Industries", "BRITANNIA.NS", "Fast Moving Consumer Goods"),
+    ("India", "NSE", "NIFTY Consumption", "DLF", "DLF.NS", "Realty"),
+    ("India", "NSE", "NIFTY Consumption", "Eicher Motors", "EICHERMOT.NS", "Automobile and Auto Components"),
+    ("India", "NSE", "NIFTY Consumption", "Eternal", "ETERNAL.NS", "Consumer Services"),
+    ("India", "NSE", "NIFTY Consumption", "Hero MotoCorp", "HEROMOTOCO.NS", "Automobile and Auto Components"),
+    ("India", "NSE", "NIFTY Consumption", "Hindustan Unilever", "HINDUNILVR.NS", "Fast Moving Consumer Goods"),
+    ("India", "NSE", "NIFTY Consumption", "ITC", "ITC.NS", "Fast Moving Consumer Goods"),
+    ("India", "NSE", "NIFTY Consumption", "Mahindra & Mahindra", "M&M.NS", "Automobile and Auto Components"),
+    ("India", "NSE", "NIFTY Consumption", "Maruti Suzuki India", "MARUTI.NS", "Automobile and Auto Components"),
+    ("India", "NSE", "NIFTY Consumption", "Nestle India", "NESTLEIND.NS", "Fast Moving Consumer Goods"),
+    ("India", "NSE", "NIFTY Consumption", "Tata Consumer Products", "TATACONSUM.NS", "Fast Moving Consumer Goods"),
+    ("India", "NSE", "NIFTY Consumption", "Titan Company", "TITAN.NS", "Consumer Durables"),
+    ("India", "NSE", "NIFTY Consumption", "Trent", "TRENT.NS", "Consumer Services"),
+    ("India", "NSE", "NIFTY Consumption", "Varun Beverages", "VBL.NS", "Fast Moving Consumer Goods"),
+
+    ("India", "NSE", "NIFTY Services Sector", "NIFTY Services Sector (Index)", "^CNXSERVICE", "Index"),
+    ("India", "NSE", "NIFTY Services Sector", "Adani Ports and Special Economic Zone", "ADANIPORTS.NS", "Services"),
+    ("India", "NSE", "NIFTY Services Sector", "Axis Bank", "AXISBANK.NS", "Financial Services"),
+    ("India", "NSE", "NIFTY Services Sector", "Bajaj Finance", "BAJFINANCE.NS", "Financial Services"),
+    ("India", "NSE", "NIFTY Services Sector", "Bharti Airtel", "BHARTIARTL.NS", "Telecommunication"),
+    ("India", "NSE", "NIFTY Services Sector", "HCL Technologies", "HCLTECH.NS", "Information Technology"),
+    ("India", "NSE", "NIFTY Services Sector", "HDFC Bank", "HDFCBANK.NS", "Financial Services"),
+    ("India", "NSE", "NIFTY Services Sector", "ICICI Bank", "ICICIBANK.NS", "Financial Services"),
+    ("India", "NSE", "NIFTY Services Sector", "Infosys", "INFY.NS", "Information Technology"),
+    ("India", "NSE", "NIFTY Services Sector", "InterGlobe Aviation", "INDIGO.NS", "Services"),
+    ("India", "NSE", "NIFTY Services Sector", "Kotak Mahindra Bank", "KOTAKBANK.NS", "Financial Services"),
+    ("India", "NSE", "NIFTY Services Sector", "State Bank of India", "SBIN.NS", "Financial Services"),
+    ("India", "NSE", "NIFTY Services Sector", "Tata Consultancy Services", "TCS.NS", "Information Technology"),
+    # ==========================================
+    # INDIA - NSE: NSE EMERGE (SME PLATFORM)
+    # ==========================================
+    ("India", "NSE", "NSE EMERGE", "Oriana Power", "ORIANA.NS", "Power"),
+    ("India", "NSE", "NSE EMERGE", "KP Green Engineering", "KPGEL.NS", "Capital Goods"),
+    ("India", "NSE", "NSE EMERGE", "Sahaj Solar", "SAHAJSOLAR.NS", "Capital Goods"),
+    ("India", "NSE", "NSE EMERGE", "Kody Technolab", "KODYTECH.NS", "Information Technology"),
+    ("India", "NSE", "NSE EMERGE", "Alpex Solar", "ALPEXSOLAR.NS", "Capital Goods"),
+    ("India", "NSE", "NSE EMERGE", "Basilic Fly Studio", "BASILIC.NS", "Media, Entertainment & Publication"),
+    ("India", "NSE", "NSE EMERGE", "E2E Networks", "E2E.NS", "Information Technology"),
+    ("India", "NSE", "NSE EMERGE", "Solex Energy", "SOLEX.NS", "Capital Goods"),
+    ("India", "NSE", "NSE EMERGE", "RBM Infracon", "RBMINFRA.NS", "Construction"),
+    ("India", "NSE", "NSE EMERGE", "TechD Cybersecurity", "TECHD.NS", "Information Technology"),
+
+
+    # ==========================================
     # USA (ALL INDICES + CONSTITUENTS)
     # ==========================================
     ("USA", "NYSE/S&P", "S&P 500", "S&P 500 (Index)", "^GSPC", "Index"),
@@ -1010,6 +1096,57 @@ EXCHANGE_DATA = [
     ("USA", "Russell", "Russell 2000", "Sprouts Farmers Market", "SFM", "Consumer Staples"),
     ("USA", "Russell", "Russell 2000", "FTAI Aviation Ltd.", "FTAI", "Industrials"),
     ("USA", "Russell", "Russell 2000", "Insmed Incorporated", "INSM", "Health Care"),
+
+        # ==========================================
+    # FRANCE, CANADA, AUSTRALIA, SOUTH KOREA, TAIWAN, BRAZIL
+    # ==========================================
+    ("France", "Euronext Paris", "CAC 40", "CAC 40 (Index)", "^FCHI", "Index"),
+    ("France", "Euronext Paris", "CAC 40", "LVMH Moët Hennessy Louis Vuitton", "MC.PA", "Consumer Discretionary"),
+    ("France", "Euronext Paris", "CAC 40", "Hermès International", "RMS.PA", "Consumer Discretionary"),
+    ("France", "Euronext Paris", "CAC 40", "L'Oréal S.A.", "OR.PA", "Consumer Staples"),
+    ("France", "Euronext Paris", "CAC 40", "TotalEnergies SE", "TTE.PA", "Energy"),
+    ("France", "Euronext Paris", "CAC 40", "Schneider Electric SE", "SU.PA", "Industrials"),
+    ("France", "Euronext Paris", "CAC 40", "Sanofi S.A.", "SAN.PA", "Health Care"),
+    ("France", "Euronext Paris", "CAC 40", "BNP Paribas S.A.", "BNP.PA", "Financials"),
+
+    ("Canada", "TSX", "S&P/TSX Composite", "S&P/TSX Composite (Index)", "^GSPTSE", "Index"),
+    ("Canada", "TSX", "S&P/TSX Composite", "Royal Bank of Canada", "RY.TO", "Financials"),
+    ("Canada", "TSX", "S&P/TSX Composite", "Toronto-Dominion Bank", "TD.TO", "Financials"),
+    ("Canada", "TSX", "S&P/TSX Composite", "Shopify Inc.", "SHOP.TO", "Information Technology"),
+    ("Canada", "TSX", "S&P/TSX Composite", "Enbridge Inc.", "ENB.TO", "Energy"),
+    ("Canada", "TSX", "S&P/TSX Composite", "Canadian Natural Resources", "CNQ.TO", "Energy"),
+    ("Canada", "TSX", "S&P/TSX Composite", "Canadian Pacific Kansas City", "CP.TO", "Industrials"),
+
+    ("Australia", "ASX", "S&P/ASX 200", "S&P/ASX 200 (Index)", "^AXJO", "Index"),
+    ("Australia", "ASX", "S&P/ASX 200", "Commonwealth Bank of Australia", "CBA.AX", "Financials"),
+    ("Australia", "ASX", "S&P/ASX 200", "BHP Group Limited", "BHP.AX", "Materials"),
+    ("Australia", "ASX", "S&P/ASX 200", "CSL Limited", "CSL.AX", "Health Care"),
+    ("Australia", "ASX", "S&P/ASX 200", "National Australia Bank", "NAB.AX", "Financials"),
+    ("Australia", "ASX", "S&P/ASX 200", "Westpac Banking Corporation", "WBC.AX", "Financials"),
+    ("Australia", "ASX", "S&P/ASX 200", "Wesfarmers Limited", "WES.AX", "Consumer Discretionary"),
+
+    ("South Korea", "KRX", "KOSPI", "KOSPI (Index)", "^KS11", "Index"),
+    ("South Korea", "KRX", "KOSPI", "Samsung Electronics Co., Ltd.", "005930.KS", "Information Technology"),
+    ("South Korea", "KRX", "KOSPI", "SK hynix Inc.", "000660.KS", "Information Technology"),
+    ("South Korea", "KRX", "KOSPI", "LG Energy Solution", "373220.KS", "Industrials"),
+    ("South Korea", "KRX", "KOSPI", "Hyundai Motor Company", "005380.KS", "Consumer Discretionary"),
+    ("South Korea", "KRX", "KOSPI", "Samsung Biologics", "207940.KS", "Health Care"),
+    ("South Korea", "KRX", "KOSPI", "KB Financial Group", "105560.KS", "Financials"),
+
+    ("Taiwan", "TWSE", "TAIEX", "TAIEX (Index)", "^TWII", "Index"),
+    ("Taiwan", "TWSE", "TAIEX", "Taiwan Semiconductor Manufacturing (TSMC)", "2330.TW", "Information Technology"),
+    ("Taiwan", "TWSE", "TAIEX", "Hon Hai Precision Industry (Foxconn)", "2317.TW", "Information Technology"),
+    ("Taiwan", "TWSE", "TAIEX", "MediaTek Inc.", "2454.TW", "Information Technology"),
+    ("Taiwan", "TWSE", "TAIEX", "Delta Electronics, Inc.", "2308.TW", "Information Technology"),
+    ("Taiwan", "TWSE", "TAIEX", "Fubon Financial Holding", "2881.TW", "Financials"),
+
+    ("Brazil", "B3", "Ibovespa", "Ibovespa (Index)", "^BVSP", "Index"),
+    ("Brazil", "B3", "Ibovespa", "Petrobras (Petróleo Brasileiro)", "PETR4.SA", "Energy"),
+    ("Brazil", "B3", "Ibovespa", "Vale S.A.", "VALE3.SA", "Materials"),
+    ("Brazil", "B3", "Ibovespa", "Itaú Unibanco Holding", "ITUB4.SA", "Financials"),
+    ("Brazil", "B3", "Ibovespa", "Banco Bradesco S.A.", "BBDC4.SA", "Financials"),
+    ("Brazil", "B3", "Ibovespa", "WEG S.A.", "WEGE3.SA", "Industrials"),
+
     # ==========================================
     # CHINA & HONG KONG (ALL INDICES + CONSTITUENTS)
     # ==========================================
