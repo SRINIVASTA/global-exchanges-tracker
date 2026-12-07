@@ -1113,16 +1113,14 @@ for country, exchange, target_index, source_indices in BROAD_INDEX_RULES:
             and not row[3].endswith("(Index)")
             and row[4] not in existing_tickers
         ):
-            EXCHANGE_DATA.append((country, exchange, target_index, row[3], row[4]))
+            EXCHANGE_DATA.append((country, exchange, target_index, row[3], row[4], row[5]))
             existing_tickers.add(row[4])
-
 
 
 def build_master_csv():
     MASTER_CSV.parent.mkdir(parents=True, exist_ok=True)
-    expanded_data = apply_broad_index_rules(EXCHANGE_DATA, BROAD_INDEX_RULES)
     df = pd.DataFrame(
-        expanded_data,
+        EXCHANGE_DATA,
         columns=[
             "Country",
             "Exchange",
