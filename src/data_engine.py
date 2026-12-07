@@ -7,8 +7,25 @@ from generate_local_csv import build_master_csv, MASTER_CSV, EXCHANGE_DATA
 def fetch_master_list() -> pd.DataFrame:
     expected_df = pd.DataFrame(
         EXCHANGE_DATA,
-        columns=["Country", "Exchange", "Index / Benchmark Name", "Scrip / Constituent Name", "yfinance Ticker"],
+        columns=[
+            "Country",
+            "Exchange",
+            "Index / Benchmark Name",
+            "Scrip / Constituent Name",
+            "yfinance Ticker",
+            "Sector",
+        ],
     ).drop_duplicates(subset=["Country", "Exchange", "Index / Benchmark Name", "yfinance Ticker"])
+
+    # If loading from a saved CSV/cache file:
+    if os.path.exists(CACHE_FILE):
+        cached_df = pd.read_csv(CACHE_FILE)
+        # Force schema refresh if cached file doesn't have the new "Sector" column yet
+        if "Sector" not in cached_df.columns or len(cached_df) != len(expected_df):
+            return expected_df
+        return cached_df
+
+    return expected_df
 
     if not MASTER_CSV.exists():
         return build_master_csv()
