@@ -1116,14 +1116,25 @@ for country, exchange, target_index, source_indices in BROAD_INDEX_RULES:
             EXCHANGE_DATA.append((country, exchange, target_index, row[3], row[4]))
             existing_tickers.add(row[4])
 
+
+
 def build_master_csv():
     MASTER_CSV.parent.mkdir(parents=True, exist_ok=True)
+    expanded_data = apply_broad_index_rules(EXCHANGE_DATA, BROAD_INDEX_RULES)
     df = pd.DataFrame(
-        EXCHANGE_DATA,
-        columns=["Country", "Exchange", "Index / Benchmark Name", "Scrip / Constituent Name", "yfinance Ticker"],
+        expanded_data,
+        columns=[
+            "Country",
+            "Exchange",
+            "Index / Benchmark Name",
+            "Scrip / Constituent Name",
+            "yfinance Ticker",
+            "Sector",
+        ],
     ).drop_duplicates(subset=["Country", "Exchange", "Index / Benchmark Name", "yfinance Ticker"]).reset_index(drop=True)
     df.to_csv(MASTER_CSV, index=False)
     return df
+
 
 if __name__ == "__main__":
     build_master_csv()
