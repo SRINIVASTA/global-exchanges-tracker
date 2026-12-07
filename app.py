@@ -74,6 +74,7 @@ with st.sidebar:
     )
     pdf_slot = st.empty()
     email_slot = st.empty()
+
 # ==========================================
 # MAIN DESKTOP WORKSPACE
 # ==========================================
@@ -86,48 +87,69 @@ if not st.session_state.pipeline_executed:
 tab_ledger, tab_analytics = st.tabs(["📋 Master Ledger Workspace", "📈 Cross-Sectional Analytics"])
 
 with tab_ledger:
-    # Cascaded Registry Filters: Country -> Exchange -> Index -> Scrip -> Ticker
+    # Cascaded Registry Filters: Country -> Exchange -> Index -> Sector -> Scrip -> Ticker
     has_scrip_col = "Scrip / Constituent Name" in df.columns
-    cols_ui = st.columns(5 if has_scrip_col else 4)
+    has_sector_col = "Sector" in df.columns
 
-    with cols_ui[0]:
+    num_cols = 4 + int(has_sector_col) + int(has_scrip_col)
+    cols_ui = st.columns(num_cols)
+    col_idx = 0
+
+    with cols_ui[col_idx]:
         selected_countries = st.multiselect(
             "Country",
             options=df["Country"].dropna().unique().tolist(),
             default=[],
         )
-    with cols_ui[1]:
+    col_idx += 1
+
+    with cols_ui[col_idx]:
         exchange_pool = df[df["Country"].isin(selected_countries)] if selected_countries else df
         selected_exchanges = st.multiselect(
             "Exchange",
             options=exchange_pool["Exchange"].dropna().unique().tolist(),
             default=[],
         )
-    with cols_ui[2]:
+    col_idx += 1
+
+    with cols_ui[col_idx]:
         index_pool = exchange_pool[exchange_pool["Exchange"].isin(selected_exchanges)] if selected_exchanges else exchange_pool
         selected_indices = st.multiselect(
             "Index / Benchmark Name",
             options=index_pool["Index / Benchmark Name"].dropna().unique().tolist(),
             default=[],
         )
+    col_idx += 1
 
-    scrip_pool = index_pool[index_pool["Index / Benchmark Name"].isin(selected_indices)] if selected_indices else index_pool
+    sector_pool = index_pool[index_pool["Index / Benchmark Name"].isin(selected_indices)] if selected_indices else index_pool
+    selected_sectors = []
+
+    if has_sector_col:
+        with cols_ui[col_idx]:
+            selected_sectors = st.multiselect(
+                "Sector",
+                options=sorted(sector_pool["Sector"].dropna().unique().tolist()),
+                default=[],
+            )
+        col_idx += 1
+        scrip_pool = sector_pool[sector_pool["Sector"].isin(selected_sectors)] if selected_sectors else sector_pool
+    else:
+        scrip_pool = sector_pool
+
     selected_scrips = []
-
     if has_scrip_col:
-        with cols_ui[3]:
+        with cols_ui[col_idx]:
             selected_scrips = st.multiselect(
                 "Scrip / Constituent Name",
                 options=scrip_pool["Scrip / Constituent Name"].dropna().unique().tolist(),
                 default=[],
             )
+        col_idx += 1
         ticker_pool = scrip_pool[scrip_pool["Scrip / Constituent Name"].isin(selected_scrips)] if selected_scrips else scrip_pool
-        ticker_col_slot = cols_ui[4]
     else:
         ticker_pool = scrip_pool
-        ticker_col_slot = cols_ui[3]
 
-    with ticker_col_slot:
+    with cols_ui[col_idx]:
         selected_tickers = st.multiselect(
             "yfinance Ticker",
             options=ticker_pool["yfinance Ticker"].dropna().unique().tolist(),
@@ -160,7 +182,7 @@ with tab_ledger:
         keep_benchmark_index = st.checkbox(
             "Keep Parent Index Row",
             value=False,
-            disabled=not (has_price_col and has_scrip_col and (min_price is not None or max_price is not None)),
+            disabled=not (has_price_col and has_scrip_col and (min_price is not None or max_price is not None or bool(selected_sectors))),
         )
 
     filtered_df = df.copy()
@@ -170,6 +192,12 @@ with tab_ledger:
         filtered_df = filtered_df[filtered_df["Exchange"].isin(selected_exchanges)]
     if selected_indices:
         filtered_df = filtered_df[filtered_df["Index / Benchmark Name"].isin(selected_indices)]
+    if has_sector_col and selected_sectors:
+        if keep_benchmark_index and has_scrip_col:
+            idx_mask = filtered_df["Scrip / Constituent Name"].str.endswith("(Index)", na=False)
+            filtered_df = filtered_df[filtered_df["Sector"].isin(selected_sectors) | idx_mask]
+        else:
+            filtered_df = filtered_df[filtered_df["Sector"].isin(selected_sectors)]
     if has_scrip_col and selected_scrips:
         filtered_df = filtered_df[filtered_df["Scrip / Constituent Name"].isin(selected_scrips)]
     if selected_tickers:
@@ -241,7 +269,7 @@ with tab_ledger:
         k3.metric("Scrips", scrip_count)
 
     base_cols = [
-        c for c in ["Country", "Exchange", "Index / Benchmark Name", "Scrip / Constituent Name", "yfinance Ticker"]
+        c for c in ["Country", "Exchange", "Index / Benchmark Name", "Sector", "Scrip / Constituent Name", "yfinance Ticker"]
         if c in filtered_df.columns
     ]
     calc_cols = [
@@ -261,6 +289,7 @@ with tab_ledger:
         styled_df = styled_df.map(color_variance, subset=["Price Difference", "% Difference"])
 
     st.dataframe(styled_df, use_container_width=True, hide_index=True, height=560)
+
 # ==========================================
 # POPULATE SIDEBAR PDF DOWNLOAD & EMAIL DISPATCH (FILTERED DATA ONLY)
 # ==========================================
@@ -272,6 +301,9 @@ elif selected_countries:
     active_label = ", ".join(selected_countries)
 else:
     active_label = "Global Exchanges"
+
+if selected_sectors:
+    active_label = f"{active_label} - {', '.join(selected_sectors)}"
 
 if has_price_col and (min_price is not None or max_price is not None):
     low_str = f"{min_price:g}" if min_price is not None else "0"
@@ -291,8 +323,10 @@ with open(filtered_pdf_path, "rb") as f:
 
 safe_prefix = (
     active_label.replace(", ", "_")
+    .replace(" - ", "_")
     .replace(" ", "_")
     .replace("/", "_")
+    .replace("&", "and")
     .replace("(", "")
     .replace(")", "")
 )
