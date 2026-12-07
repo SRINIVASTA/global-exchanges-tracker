@@ -17,21 +17,11 @@ def fetch_master_list() -> pd.DataFrame:
         ],
     ).drop_duplicates(subset=["Country", "Exchange", "Index / Benchmark Name", "yfinance Ticker"])
 
-    # If loading from a saved CSV/cache file:
-    if os.path.exists(CACHE_FILE):
-        cached_df = pd.read_csv(CACHE_FILE)
-        # Force schema refresh if cached file doesn't have the new "Sector" column yet
-        if "Sector" not in cached_df.columns or len(cached_df) != len(expected_df):
-            return expected_df
-        return cached_df
-
-    return expected_df
-
     if not MASTER_CSV.exists():
         return build_master_csv()
 
     df = pd.read_csv(MASTER_CSV)
-    if "Scrip / Constituent Name" not in df.columns:
+    if "Scrip / Constituent Name" not in df.columns or "Sector" not in df.columns:
         return build_master_csv()
 
     df = df.drop_duplicates(subset=["Country", "Exchange", "Index / Benchmark Name", "yfinance Ticker"]).reset_index(drop=True)
