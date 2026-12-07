@@ -787,8 +787,8 @@ EXCHANGE_DATA = [
     ("India", "NSE", "NIFTY Midcap 100", "Waaree Energies", "WAAREEENER.NS", "Capital Goods"),
     ("India", "NSE", "NIFTY Midcap 100", "Yes Bank", "YESBANK.NS", "Financial Services"),
 
-        # ==========================================
-    # INDIA - NSE: NIFTY EV & NEW AGE AUTOMOTIVE
+     # ==========================================
+    # INDIA - NSE: NIFTY EV & NEW AGE AUTOMOTIVE (37 CONSTITUENTS)
     # ==========================================
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Amara Raja Energy & Mobility", "ARE&M.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Ashok Leyland", "ASHOKLEY.NS", "Automobile and Auto Components"),
@@ -798,10 +798,12 @@ EXCHANGE_DATA = [
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Bosch", "BOSCHLTD.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "CG Power and Industrial Solutions", "CGPOWER.NS", "Capital Goods"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Eicher Motors", "EICHERMOT.NS", "Automobile and Auto Components"),
+    ("India", "NSE", "NIFTY EV & New Age Automotive", "Endurance Technologies", "ENDURANCE.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Exide Industries", "EXIDEIND.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Gabriel India", "GABRIEL.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Hero MotoCorp", "HEROMOTOCO.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Himadri Speciality Chemical", "HSCL.NS", "Chemicals"),
+    ("India", "NSE", "NIFTY EV & New Age Automotive", "Hyundai Motor India", "HYUNDAI.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "JBM Auto", "JBMA.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Jupiter Wagons", "JWL.NS", "Capital Goods"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "KPIT Technologies", "KPITTECH.NS", "Information Technology"),
@@ -820,11 +822,11 @@ EXCHANGE_DATA = [
     ("India", "NSE", "NIFTY EV & New Age Automotive", "TVS Motor Company", "TVSMOTOR.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Tata Chemicals", "TATACHEM.NS", "Chemicals"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Tata Elxsi", "TATAELXSI.NS", "Information Technology"),
-    ("India", "NSE", "NIFTY EV & New Age Automotive", "Tata Motors", "TMCV.NS", "Capital Goods"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Tata Motors Passenger Vehicles", "TMPV.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Tata Technologies", "TATATECH.NS", "Information Technology"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "Tube Investments of India", "TIINDIA.NS", "Automobile and Auto Components"),
     ("India", "NSE", "NIFTY EV & New Age Automotive", "UNO Minda", "UNOMINDA.NS", "Automobile and Auto Components"),
+    ("India", "NSE", "NIFTY EV & New Age Automotive", "ZF Commercial Vehicle Control Systems India", "ZFCVINDIA.NS", "Automobile and Auto Components"),
 
 
     ("India", "NSE", "NIFTY IT", "NIFTY IT (Index)", "^CNXIT", "Index"),
