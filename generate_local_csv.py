@@ -3,6 +3,7 @@ import pandas as pd
 
 MASTER_CSV = Path(__file__).resolve().parent / "data" / "global_exchanges_master.csv"
 
+EXCHANGE_DATA = [
     ("India", "BSE", "BSE SENSEX", "BSE SENSEX (Index)", "^BSESN", "Index"),
     ("India", "BSE", "BSE SENSEX", "Adani Ports & SEZ", "ADANIPORTS.BO", "Industrials"),
     ("India", "BSE", "BSE SENSEX", "Asian Paints", "ASIANPAINT.BO", "Consumer Discretionary"),
